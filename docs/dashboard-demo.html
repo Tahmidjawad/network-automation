@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network operations dashboard | Tahmid Jawad</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1725;--panel:#172436;--line:#2c3b4e;--ink:#eef3fb;--muted:#a2b3c9;--cyan:#59d1ce;--red:#ff8c8c;--amber:#f8cb7c;--green:#73d8a7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1380px;margin:auto;padding:36px 36px 48px}header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:26px}h1{font-size:clamp(24px,3vw,34px);line-height:1.15;letter-spacing:-.025em;margin:0 0 7px;font-weight:650}h2{font-size:17px;font-weight:640;margin:0 0 14px}p{margin:0}.muted{color:var(--muted)}.mode{font-size:12px;padding:7px 12px;border:1px solid #3b746c;color:var(--cyan);border-radius:8px;white-space:nowrap} .mode:before{content:"";display:inline-block;background:var(--cyan);width:7px;height:7px;border-radius:50%;margin-right:7px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}.metric,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px}.metric{padding:16px 18px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:30px;font-weight:650;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.high{color:var(--red)}.warning{color:var(--amber)}.positive{color:var(--green)}.middle{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-bottom:18px}.panel{padding:18px;min-width:0}.subtitle{color:var(--muted);font-size:12px;margin-top:-9px;margin-bottom:12px}
+.network-wrap{background:#101b2a;border:1px solid var(--line);border-radius:9px;min-height:258px;position:relative;display:grid;place-items:center;overflow:hidden}canvas{width:100%;height:258px;display:block}.legend{display:flex;flex-wrap:wrap;gap:13px;font-size:12px;color:var(--muted);margin-top:11px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.live{background:var(--green)}.down{background:var(--red)}.node{background:var(--cyan)}
+.bars{display:grid;gap:8px;max-height:258px;overflow:auto;padding-right:3px}.bar-row{display:grid;grid-template-columns:108px 1fr 30px;align-items:center;gap:9px;font-size:12px}.bar-row label{color:var(--muted);text-transform:capitalize}.bar-track{height:9px;background:#26384d;border-radius:9px;overflow:hidden;display:flex}.bar-seg{height:100%}.bar-high{background:var(--red)}.bar-warning{background:var(--amber)}.bar-info{background:var(--cyan)}.bar-number{font-variant-numeric:tabular-nums;text-align:right}
+.tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:16px}.tools label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}select,input{font:inherit;background:#101b2a;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 10px;min-height:38px}select:focus,input:focus,button:focus{outline:2px solid var(--cyan);outline-offset:2px}input{width:100%}.search-wrap{flex:1;min-width:180px}button{background:#22384b;color:var(--ink);border:1px solid #3a526a;font:inherit;border-radius:7px;padding:8px 13px;cursor:pointer}button:disabled{opacity:.45;cursor:default}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:620px;text-align:left}th{font-weight:500;color:var(--muted);font-size:12px;padding:10px 12px;border-bottom:1px solid var(--line)}td{border-bottom:1px solid #253548;padding:10px 12px;vertical-align:top}tbody tr:last-child td{border-bottom:none}.severity{font-size:11px;font-weight:650;border-radius:5px;background:#253548;padding:3px 7px;text-transform:uppercase;white-space:nowrap}.severity.high{background:#412b34}.severity.warning{background:#423b2d}.rowfooter{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;color:var(--muted);font-size:12px}.paging{display:flex;align-items:center;gap:8px}footer{margin-top:22px;color:var(--muted);font-size:12px}a{color:var(--cyan)}.notice{padding:20px;color:var(--muted);text-align:center}
+@media(max-width:850px){main{padding:20px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.middle{grid-template-columns:1fr}}@media(max-width:470px){main{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:12px}header{flex-wrap:wrap}.bar-row{grid-template-columns:90px 1fr 24px}.rowfooter{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>Network operations dashboard</h1><p class="muted">Inventory, topology and service assurance</p></div><div class="mode">Offline snapshot</div></header>
+<section class="grid" aria-label="Snapshot summary">
+<div class="metric"><span>Devices</span><strong>3</strong></div>
+<div class="metric"><span>Interfaces</span><strong>3</strong></div>
+<div class="metric"><span>High severity</span><strong class="high">6</strong></div>
+<div class="metric"><span>Warnings</span><strong class="warning">10</strong></div>
+<div class="metric"><span>Links down</span><strong class="high">1</strong></div>
+</section>
+<section class="middle">
+<div class="panel"><h2>Network topology</h2><p class="subtitle" id="network-summary">Device and link status</p><div class="network-wrap"><canvas id="topology" role="img" aria-label="Topology of devices and links"></canvas><div id="network-fallback" class="notice" hidden></div></div><div class="legend"><span><i class="dot live"></i>Link up</span><span><i class="dot down"></i>Link down</span><span><i class="dot node"></i>Device</span></div></div>
+<div class="panel"><h2>Findings by domain</h2><div class="bars" id="bars"></div><div class="legend"><span><i class="dot down"></i>High</span><span><i class="dot" style="background:var(--amber)"></i>Warning</span><span><i class="dot node"></i>Info</span></div></div>
+</section>
+<section class="panel"><h2>Operational findings</h2><div class="tools">
+<div><label for="severity">Severity</label><select id="severity"><option value="">All severities</option><option value="high">High</option><option value="warning">Warning</option><option value="info">Info</option></select></div>
+<div><label for="domain">Domain</label><select id="domain"><option value="">All domains</option><option value="capacity">Capacity</option><option value="configuration">Configuration</option><option value="hardware">Hardware</option><option value="inventory">Inventory</option><option value="link-quality">Link-Quality</option><option value="optics">Optics</option><option value="qos">Qos</option><option value="routing">Routing</option><option value="services">Services</option><option value="sla">Sla</option><option value="topology">Topology</option></select></div>
+<div class="search-wrap"><label for="search">Search findings</label><input id="search" type="search" placeholder="Device, interface or issue"></div>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Severity</th><th>Domain</th><th>Device</th><th>Subject</th><th>Finding</th></tr></thead><tbody id="findings"></tbody></table></div>
+<div class="rowfooter"><span id="result-count" aria-live="polite"></span><div class="paging"><button id="prev" type="button">Previous</button><span id="page"></span><button id="next" type="button">Next</button></div></div>
+<noscript><p class="notice">Enable JavaScript for the interactive report. The generated CSV and SQLite reports provide the same findings.</p></noscript>
+</section>
+<footer>Generated locally by <a href="https://github.com/Tahmidjawad/network-automation">Tahmid Jawad's Network Automation</a>. Data reflects the supplied snapshot, not live monitoring.</footer>
+</main>
+<script type="application/json" id="snapshot-data">{"findings": [{"severity": "high", "domain": "inventory", "device": "lab-agg-01", "subject": "uplink-2", "message": "Administratively up, operationally down"}, {"severity": "high", "domain": "optics", "device": "lab-pe-02", "subject": "uplink-1", "message": "Rx -20 dBm outside [-18, -2] dBm"}, {"severity": "high", "domain": "routing", "device": "lab-agg-01", "subject": "OSPF:lab-pe-02", "message": "Expected peer missing"}, {"severity": "high", "domain": "routing", "device": "lab-pe-02", "subject": "BGP:lab-pe-01", "message": "Peer state: idle"}, {"severity": "high", "domain": "services", "device": "lab-pe-02", "subject": "lab-lag-1", "message": "LACP active members 1 below minimum 2"}, {"severity": "high", "domain": "topology", "device": "lab-pe-01", "subject": "nni-3", "message": "NNI link down"}, {"severity": "warning", "domain": "capacity", "device": "lab-pe-01", "subject": "uplink-1", "message": "Utilization 85.0%"}, {"severity": "warning", "domain": "configuration", "device": "lab-agg-01", "subject": "training-vpn-vlan", "message": "Normalized policy differs from approved baseline"}, {"severity": "warning", "domain": "hardware", "device": "lab-pe-02", "subject": "fan-1", "message": "Component state: degraded"}, {"severity": "warning", "domain": "link-quality", "device": "lab-pe-01", "subject": "nni-1", "message": "IGP metric differs from expected baseline"}, {"severity": "warning", "domain": "optics", "device": "lab-pe-02", "subject": "uplink-1", "message": "Estimated link loss 17.00 dB exceeds 9 dB budget"}, {"severity": "warning", "domain": "qos", "device": "lab-agg-01", "subject": "access-1", "message": "Configured rate differs from baseline"}, {"severity": "warning", "domain": "services", "device": "lab-pe-01", "subject": "lab-vpn-100", "message": "L2VPN redundancy degraded"}, {"severity": "warning", "domain": "sla", "device": "lab-pe-01", "subject": "lab-pe-02", "message": "Probe exceeded SLA threshold"}, {"severity": "warning", "domain": "topology", "device": "lab-pe-01", "subject": "nni-1", "message": "Single-link failure partitions topology"}, {"severity": "warning", "domain": "topology", "device": "lab-pe-02", "subject": "nni-2", "message": "Single-link failure partitions topology"}], "devices": [{"name": "lab-pe-01", "vendor": "huawei"}, {"name": "lab-pe-02", "vendor": "juniper"}, {"name": "lab-agg-01", "vendor": "zte"}], "links": [{"a": "lab-pe-01", "b": "lab-pe-02", "name": "nni-1", "up": true}, {"a": "lab-pe-02", "b": "lab-agg-01", "name": "nni-2", "up": true}, {"a": "lab-pe-01", "b": "lab-agg-01", "name": "nni-3", "up": false}], "vendors": {"huawei": 1, "juniper": 1, "zte": 1}}</script>
+<script>
+"use strict";
+const data=JSON.parse(document.getElementById("snapshot-data").textContent);
+const el=id=>document.getElementById(id);
+const text=(tag,value,className)=>{const item=document.createElement(tag);item.textContent=value;if(className)item.className=className;return item;};
+const pageSize=12;let page=0;
+function renderFindings(){
+ const q=el("search").value.trim().toLowerCase(), severity=el("severity").value,domain=el("domain").value;
+ const filtered=data.findings.filter(f=>(!severity||f.severity===severity)&&(!domain||f.domain===domain)&&(!q||Object.values(f).join(" ").toLowerCase().includes(q)));
+ const pages=Math.max(1,Math.ceil(filtered.length/pageSize));page=Math.min(page,pages-1);
+ const tbody=el("findings");tbody.replaceChildren();
+ for(const f of filtered.slice(page*pageSize,(page+1)*pageSize)){
+  const tr=document.createElement("tr"),first=document.createElement("td");
+  first.append(text("span",f.severity,"severity "+(["high","warning","info"].includes(f.severity)?f.severity:"")));tr.append(first);
+  for(const field of ["domain","device","subject","message"])tr.append(text("td",f[field]));
+  tbody.append(tr);
+ }
+ if(!filtered.length){const tr=document.createElement("tr"),td=text("td","No matching findings","notice");td.colSpan=5;tr.append(td);tbody.append(tr);}
+ el("result-count").textContent=filtered.length?("Showing "+(page*pageSize+1)+" to "+Math.min((page+1)*pageSize,filtered.length)+" of "+filtered.length+" findings"):"0 findings";
+ el("page").textContent=(page+1)+" / "+pages;el("prev").disabled=page===0;el("next").disabled=page>=pages-1;
+}
+for(const id of ["severity","domain","search"])el(id).addEventListener(id==="search"?"input":"change",()=>{page=0;renderFindings();});
+el("prev").addEventListener("click",()=>{if(page>0)page--;renderFindings();});el("next").addEventListener("click",()=>{page++;renderFindings();});
+function renderBars(){
+ const groups=new Map();
+ for(const f of data.findings){if(!groups.has(f.domain))groups.set(f.domain,{high:0,warning:0,info:0});let g=groups.get(f.domain);g[f.severity]=(g[f.severity]||0)+1;}
+ const total=g=>g.high+g.warning+g.info;
+ const max=Math.max(1,...Array.from(groups.values(),total));const root=el("bars");
+ if(!groups.size){root.append(text("p","No findings in this snapshot","muted"));return;}
+ for(const [domain,g] of [...groups].sort((a,b)=>total(b[1])-total(a[1])||a[0].localeCompare(b[0]))){
+  const row=document.createElement("div");row.className="bar-row";row.append(text("label",domain));
+  const track=document.createElement("div");track.className="bar-track";track.setAttribute("role","img");track.setAttribute("aria-label",g.high+" high, "+g.warning+" warning, "+g.info+" info");
+  for(const severity of ["high","warning","info"]){const seg=document.createElement("div");seg.className="bar-seg bar-"+severity;seg.style.width=(100*g[severity]/max)+"%";track.append(seg);}
+  row.append(track,text("span",total(g),"bar-number"));root.append(row);
+ }
+}
+function drawNetwork(){
+ const canvas=el("topology"),fallback=el("network-fallback");
+ const up=data.links.filter(l=>l.up).length;el("network-summary").textContent=data.devices.length+" devices | "+up+" up / "+(data.links.length-up)+" down | "+Object.entries(data.vendors).map(([v,n])=>v[0].toUpperCase()+v.slice(1)+" "+n).join(" · ");
+ if(data.devices.length>28){canvas.hidden=true;canvas.style.display="none";fallback.hidden=false;fallback.textContent="Topology drawing is limited to 28 devices. The complete audit is available below.";return;}
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+ const scale=Math.min(2,window.devicePixelRatio||1);canvas.width=w*scale;canvas.height=h*scale;
+ const ctx=canvas.getContext("2d");ctx.scale(scale,scale);ctx.clearRect(0,0,w,h);
+ const pos=new Map(),rad=Math.min(w*.31,h*.32),n=data.devices.length;
+ for(let i=0;i<n;i++){const t=2*Math.PI*i/Math.max(1,n)-Math.PI/2;pos.set(data.devices[i].name,{x:w/2+rad*Math.cos(t),y:h/2+rad*Math.sin(t)});}
+ for(const link of data.links){const a=pos.get(link.a),b=pos.get(link.b);if(!a||!b)continue;ctx.beginPath();ctx.setLineDash(link.up?[]:[6,5]);ctx.strokeStyle=link.up?"#73d8a7":"#ff8c8c";ctx.lineWidth=2;ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+ ctx.setLineDash([]);
+ for(const d of data.devices){const p=pos.get(d.name);ctx.beginPath();ctx.arc(p.x,p.y,9,0,Math.PI*2);ctx.fillStyle="#59d1ce";ctx.fill();if(n<=12){ctx.font="12px system-ui";ctx.fillStyle="#eef3fb";ctx.textAlign="center";ctx.fillText(d.name,p.x,p.y+23);} }
+ canvas.setAttribute("aria-label","Topology with "+n+" devices, "+up+" operational links and "+(data.links.length-up)+" down links");
+}
+renderFindings();renderBars();drawNetwork();window.addEventListener("resize",drawNetwork);
+</script>
+</body></html>

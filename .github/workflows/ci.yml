@@ -22,3 +22,10 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Run offline audit demo
         run: python -m netauto audit examples/lab_snapshot.json --out reports
+      - name: Check dashboard interactions
+        run: node --test tests/dashboard_ui.test.cjs
+      - name: Build dashboard and run small benchmark
+        run: |
+          python -m netauto dashboard examples/lab_snapshot.json --out reports/dashboard.html
+          cmp reports/dashboard.html docs/dashboard-demo.html
+          python -m netauto benchmark --devices 100 --ports-per-device 8 --repeats 1

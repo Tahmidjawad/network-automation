@@ -6,10 +6,14 @@ environment credentials and an installed optional dependency.
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from getpass import getpass
+import logging
 import os
+from time import perf_counter, sleep
 from typing import Callable, Protocol
 
 from .models import Device
+
+LOG = logging.getLogger(__name__)
 
 # Fixed, read-only examples. Validate command support against your lab platform.
 COMMANDS = {"huawei": ("display version", "display interface brief"),
@@ -28,31 +32,50 @@ class CollectionResult:
     device: str
     outputs: dict[str, str]
     error: str | None = None
+    attempts: int = 1
+    duration_seconds: float = 0.0
 
 
 def collect(devices: list[Device], connect: Callable[[Device], Session],
-            workers: int = 4) -> list[CollectionResult]:
-    """Bound concurrency and isolate device failures; always close sessions."""
+            workers: int = 4, retries: int = 0, backoff_seconds: float = 0.5) -> list[CollectionResult]:
+    """Bound concurrency, retry transient failures and always close sessions.
+
+    Authentication and unclassified errors are not retried. Logs omit device
+    addresses, credentials and raw exception text.
+    """
     if not 1 <= workers <= 16:
         raise ValueError("workers must be between 1 and 16")
+    if not 0 <= retries <= 3 or not 0 <= backoff_seconds <= 10:
+        raise ValueError("Use 0 to 3 retries and 0 to 10 seconds of backoff")
 
     def read(device: Device) -> CollectionResult:
-        session = None
-        outputs: dict[str, str] = {}
-        try:
-            session = connect(device)
-            for command in COMMANDS[device.vendor]:
-                outputs[command] = session.send_command(command, read_timeout=20)
-            return CollectionResult(device.name, outputs)
-        except Exception as exc:
-            # Error details from SSH libraries can contain sensitive connection data.
-            return CollectionResult(device.name, outputs, type(exc).__name__)
-        finally:
-            if session:
-                try:
-                    session.disconnect()
-                except Exception:
-                    pass
+        start = perf_counter()
+        for attempt in range(1, retries + 2):
+            session = None
+            outputs: dict[str, str] = {}
+            retry = False
+            try:
+                session = connect(device)
+                for command in COMMANDS[device.vendor]:
+                    outputs[command] = session.send_command(command, read_timeout=20)
+                return CollectionResult(device.name, outputs, attempts=attempt,
+                                        duration_seconds=round(perf_counter()-start, 4))
+            except Exception as exc:
+                error = type(exc).__name__
+                retry = isinstance(exc, (TimeoutError, ConnectionError)) and attempt <= retries
+                LOG.info("Collection attempt %d failed (%s), retry=%s", attempt, error, retry)
+                if not retry:
+                    return CollectionResult(device.name, outputs, error, attempt,
+                                            round(perf_counter()-start, 4))
+            finally:
+                if session:
+                    try:
+                        session.disconnect()
+                    except Exception:
+                        LOG.warning("SSH session cleanup failed")
+            if retry:
+                sleep(backoff_seconds * 2 ** (attempt-1))
+        raise RuntimeError("Collection loop completed unexpectedly")
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         return list(pool.map(read, devices))

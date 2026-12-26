@@ -40,9 +40,9 @@ The audit checks for missing records, invalid field values and unknown device re
 
 - **Offline testing:** The whole audit can run with just Python and the example files.
 - **Expected state:** Thresholds and expected peers are provided in the snapshot instead of being hardcoded to one network.
-- **Collection:** A small thread pool limits simultaneous SSH connections. A failure on one device does not stop the rest.
+- **Collection:** A small thread pool limits simultaneous SSH connections. Selected transient failures can be retried with backoff; a failure on one device does not stop the rest.
 - **Storage:** SQLite makes it easy to inspect the findings and routing entries without setting up a database server.
-- **Topology:** The graph is intentionally small. Simulating each link failure is straightforward here; a bridge algorithm would be better for large networks.
+- **Topology:** The bridge algorithm uses discovery times and low-link values with an explicit stack. It avoids repeated traversals and handles parallel links.
 - **Optical checks:** The loss calculation assumes appropriate, compatible transmit and receive measurements. The limits are specific to the transceiver.
 - **Change review:** A proposal contains before and after values, including rollback information. Actual changes require separate platform-specific procedures and approval.
 

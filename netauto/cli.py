@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 from dataclasses import asdict
+import logging
 import json
 from pathlib import Path
 
@@ -13,6 +14,10 @@ from .routing import longest_prefix_match
 from .storage import export_csv, save_findings
 from .parsers import extract_hostname, extract_routes
 from .telemetry import throughput_mbps
+from .dashboard import write_dashboard
+from .benchmark import benchmark, benchmark_collection
+from .synthetic import make_snapshot
+from .scenarios import SCENARIOS, compare_scenario
 
 
 def read_json(path: Path) -> object:
@@ -48,10 +53,32 @@ def main(argv: list[str] | None = None) -> int:
     rate.add_argument("before", type=int)
     rate.add_argument("after", type=int)
     rate.add_argument("seconds", type=float)
+    dashboard = sub.add_parser("dashboard", help="Build an interactive HTML report")
+    dashboard.add_argument("snapshot", type=Path)
+    dashboard.add_argument("--out", type=Path, default=Path("reports/dashboard.html"))
+    generate = sub.add_parser("generate", help="Create a reproducible synthetic network snapshot")
+    generate.add_argument("--devices", type=int, default=12)
+    generate.add_argument("--ports-per-device", type=int, default=12)
+    generate.add_argument("--seed", type=int, default=42)
+    generate.add_argument("--faults", action="store_true")
+    generate.add_argument("--out", type=Path, default=Path("reports/synthetic.json"))
+    bench = sub.add_parser("benchmark", help="Measure the offline audit on a synthetic network")
+    bench.add_argument("--devices", type=int, default=9000)
+    bench.add_argument("--ports-per-device", type=int, default=12)
+    bench.add_argument("--repeats", type=int, default=3)
+    bench.add_argument("--seed", type=int, default=42)
+    collection_bench = sub.add_parser("benchmark-collection", help="Compare sequential and parallel mock collection")
+    collection_bench.add_argument("--devices", type=int, default=48)
+    collection_bench.add_argument("--workers", type=int, default=8)
+    collection_bench.add_argument("--delay", type=float, default=.005)
+    scenario = sub.add_parser("scenario", help="Run an incident and recovery case study")
+    scenario.add_argument("name", choices=SCENARIOS)
     ssh = sub.add_parser("collect", help="Read-only SSH for an authorized lab; output stays local")
     ssh.add_argument("inventory", type=Path)
     ssh.add_argument("--authorized-lab", action="store_true", required=True)
     ssh.add_argument("--workers", type=int, default=4)
+    ssh.add_argument("--retries", type=int, default=1)
+    ssh.add_argument("--verbose", action="store_true")
     ssh.add_argument("--out", type=Path, default=Path("reports/collection.json"))
     args = parser.parse_args(argv)
     try:
@@ -78,9 +105,30 @@ def main(argv: list[str] | None = None) -> int:
             dump(extract_routes(args.snapshot.read_text(encoding="utf-8"), args.device))
         elif args.command == "throughput":
             dump({"mbps": throughput_mbps(args.before, args.after, args.seconds)})
+        elif args.command == "dashboard":
+            write_dashboard(read_json(args.snapshot), args.out)
+            print(f"Dashboard saved to {args.out}")
+        elif args.command == "generate":
+            snap = make_snapshot(args.devices, args.ports_per_device, args.seed, args.faults)
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(json.dumps(snap, indent=2), encoding="utf-8")
+            print(f"Synthetic snapshot saved to {args.out}")
+        elif args.command == "benchmark":
+            dump(benchmark(args.devices, args.ports_per_device, args.repeats, args.seed))
+        elif args.command == "benchmark-collection":
+            dump(benchmark_collection(args.devices, args.workers, args.delay))
+        elif args.command == "scenario":
+            dump(compare_scenario(args.name))
         elif args.command == "collect":
+            if args.verbose:
+                logger = logging.getLogger("netauto.collector")
+                logger.setLevel(logging.INFO)
+                handler = logging.StreamHandler()
+                handler.setFormatter(logging.Formatter("%(levelname)s %(message)s"))
+                logger.addHandler(handler)
+                logger.propagate = False
             devices = load_devices(read_json(args.inventory))
-            results = collect(devices, ssh_connector(), args.workers)
+            results = collect(devices, ssh_connector(), args.workers, args.retries)
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(json.dumps([asdict(r) for r in results], indent=2), encoding="utf-8")
             dump({"collected": len(results), "failed": sum(r.error is not None for r in results),

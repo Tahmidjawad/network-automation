@@ -6,6 +6,13 @@ Hi, I'm Tahmid Jawad. I built this portfolio to share some of the network engine
 
 I wanted to make these examples easy to run and understand, even without physical routers. The data and configurations are fictional lab examples, not copies of my former employer's network or production code.
 
+## Explore the portfolio
+
+- [Incident case studies](docs/case-studies.md): aggregation migration, IGP quality, BGP and MPLS L2VPN.
+- [Interactive dashboard](docs/dashboard-demo.html): download the HTML file and open it locally, or generate it with the command below.
+- [Scaling benchmark](docs/benchmark.md): an offline audit of 9,000 synthetic devices and 108,000 interfaces.
+- [Lab integration guide](docs/lab-guide.md): how to validate the read-only collector in an authorized virtual lab.
+
 ## Projects
 
 | Project | What it does |
@@ -20,6 +27,8 @@ I wanted to make these examples easy to run and understand, even without physica
 | [Configuration review](netauto/configuration.py) | Compares configurations and prepares a change and rollback plan for review. |
 | [Device collection](netauto/collector.py) | Collects read-only output from authorized Huawei, Juniper and ZTE lab devices. |
 | [Reporting](netauto/storage.py) | Stores findings and normalized routes in SQLite and exports CSV reports. |
+| [Dashboard](netauto/dashboard.py) | Creates an interactive local report with topology, severity filters and search. |
+| [Benchmarks](netauto/benchmark.py) | Measures audit scale and mock collection concurrency. |
 
 ## Run the demo
 
@@ -46,6 +55,27 @@ The demo finds 6 high severity issues and 10 warnings. It also creates three loc
 - `reports/findings.sqlite3`: findings and normalized routing table
 - `reports/route_summary.json`: route counts by device and protocol
 
+## Interactive dashboard
+
+```bash
+python -m netauto dashboard examples/lab_snapshot.json
+```
+
+Open `reports/dashboard.html` in your browser. The report shows a snapshot of device counts, interface counts, link status, a topology diagram and filterable findings. It is an offline report rather than a live monitoring platform.
+
+## Case studies and benchmark
+
+```bash
+python -m netauto scenario aggregation
+python -m netauto scenario igp
+python -m netauto scenario bgp
+python -m netauto scenario l2vpn
+python -m netauto benchmark --devices 9000 --ports-per-device 12 --repeats 3
+python -m netauto benchmark-collection --devices 48 --workers 8
+```
+
+I measured a median audit time of 5.26 seconds for 9,000 fictional devices and 108,000 interfaces in the development environment. The result excludes network collection and report output. The [benchmark notes](docs/benchmark.md) describe the test conditions and individual trials.
+
 ## How it works
 
 ```mermaid
@@ -58,7 +88,7 @@ flowchart LR
     R --> F
     O --> F
     F --> C[CSV and SQLite]
-    F --> T[CLI report]
+    F --> T[CLI and dashboard]
     S[Optional authorized SSH] --> U[Local output]
     U -. manual normalization .-> N
 ```
@@ -96,7 +126,7 @@ python -m venv .venv
 # Activate the virtual environment for your platform.
 python -m pip install -e ".[ssh]"
 # Set NETAUTO_USERNAME in your shell. The password can be entered at runtime.
-python -m netauto collect local/lab_inventory.json --authorized-lab
+python -m netauto collect local/lab_inventory.json --authorized-lab --workers 2 --retries 1
 ```
 
 Keep your lab inventory in the ignored `local/` directory, using the device fields in [lab_snapshot.json](examples/lab_snapshot.json). The collector saves raw output locally for manual normalization. The device commands are read-only examples and may need to be adapted for a particular model or software version.
@@ -105,9 +135,11 @@ Keep your lab inventory in the ignored `local/` directory, using the device fiel
 
 ```bash
 python -m unittest discover -s tests -v
+# Optional JavaScript interaction tests (Node.js 18+)
+node --test tests/dashboard_ui.test.cjs
 ```
 
-The tests use the sample data and mocked SSH sessions. They do not connect to live networks.
+The tests use synthetic data, mock SSH sessions and a small DOM double for dashboard interactions. They do not connect to live networks.
 
 Read the [engineering notes](docs/engineering-notes.md) for the data format, design choices and current limitations.
 
