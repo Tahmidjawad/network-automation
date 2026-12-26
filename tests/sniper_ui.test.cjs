@@ -25,14 +25,15 @@ class Element {
     return {...methods,measureText:s=>({width:s.length*6})};
   }
 }
-function start() {
+function start(embed=false) {
   const elements = new Map();
   const el = key => {if(!elements.has(key))elements.set(key,new Element());return elements.get(key);};
   el("sniper-data").textContent=payload;el("neighbors").checked=true;
-  const document={getElementById:el,createElement:()=>new Element()};
+  const classes=new Set();
+  const document={getElementById:el,createElement:()=>new Element(),body:{classList:{add:name=>classes.add(name)}}};
   const window={devicePixelRatio:1,addEventListener:()=>{}};
-  vm.runInNewContext(source,{document,window});
-  return {el,clickLink:(id)=>{
+  vm.runInNewContext(source,{document,window,location:{search:embed?"?embed=1":""},URLSearchParams});
+  return {el,classes,clickLink:(id)=>{
     const row=el("link-table").children.find(r=>r.children[0]?.children[0]?.textContent===id);
     assert.ok(row,"link exists in table");
     row.children[0].children[0].handlers.click();
@@ -73,4 +74,10 @@ test("router selection and no matches",()=>{
   el("search").value="never a match";el("search").handlers.input();
   assert.match(el("visible-count").textContent,/0 of 12 routers/);
   assert.equal(el("link-table").children[0].children[0].textContent,"No links match these filters.");
+});
+
+test("embedded topology preview uses the compact layout",()=>{
+  const {el,classes}=start(true);
+  assert.ok(classes.has("embed"));
+  assert.match(el("topology-summary").textContent,/12 routers/);
 });
