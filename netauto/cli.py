@@ -18,6 +18,7 @@ from .dashboard import write_dashboard
 from .benchmark import benchmark, benchmark_collection
 from .synthetic import make_snapshot
 from .scenarios import SCENARIOS, compare_scenario
+from .sniper import normalize, graph_statistics, sqlite_snapshot, write_sniper
 
 
 def read_json(path: Path) -> object:
@@ -56,6 +57,11 @@ def main(argv: list[str] | None = None) -> int:
     dashboard = sub.add_parser("dashboard", help="Build an interactive HTML report")
     dashboard.add_argument("snapshot", type=Path)
     dashboard.add_argument("--out", type=Path, default=Path("reports/dashboard.html"))
+    sniper = sub.add_parser("sniper", help="Build an interactive network topology and utilization report")
+    sniper.add_argument("snapshot", type=Path)
+    sniper.add_argument("--sqlite", action="store_true", help="Read the documented SQLite schema")
+    sniper.add_argument("--backend", choices=["builtin", "networkx"], default="builtin")
+    sniper.add_argument("--out", type=Path, default=Path("reports/sniper.html"))
     generate = sub.add_parser("generate", help="Create a reproducible synthetic network snapshot")
     generate.add_argument("--devices", type=int, default=12)
     generate.add_argument("--ports-per-device", type=int, default=12)
@@ -108,6 +114,10 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "dashboard":
             write_dashboard(read_json(args.snapshot), args.out)
             print(f"Dashboard saved to {args.out}")
+        elif args.command == "sniper":
+            snapshot = sqlite_snapshot(args.snapshot) if args.sqlite else read_json(args.snapshot)
+            write_sniper(snapshot, args.out, args.backend)
+            dump({"report": str(args.out), "statistics": graph_statistics(normalize(snapshot), args.backend)})
         elif args.command == "generate":
             snap = make_snapshot(args.devices, args.ports_per_device, args.seed, args.faults)
             args.out.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,324 @@
+{
+  "routers": [
+    {
+      "id": "core-01",
+      "vendor": "Juniper",
+      "region": "Shared core",
+      "group": "Core",
+      "role": "Core",
+      "x": 0.42,
+      "y": 0.16
+    },
+    {
+      "id": "core-02",
+      "vendor": "Huawei",
+      "region": "Shared core",
+      "group": "Core",
+      "role": "Core",
+      "x": 0.58,
+      "y": 0.16
+    },
+    {
+      "id": "agg-a1",
+      "vendor": "Huawei",
+      "region": "Region A",
+      "group": "Aggregation",
+      "role": "Aggregation",
+      "x": 0.18,
+      "y": 0.39
+    },
+    {
+      "id": "agg-a2",
+      "vendor": "Juniper",
+      "region": "Region A",
+      "group": "Aggregation",
+      "role": "Aggregation",
+      "x": 0.35,
+      "y": 0.39
+    },
+    {
+      "id": "agg-b1",
+      "vendor": "Huawei",
+      "region": "Region B",
+      "group": "Aggregation",
+      "role": "Aggregation",
+      "x": 0.65,
+      "y": 0.39
+    },
+    {
+      "id": "agg-b2",
+      "vendor": "ZTE",
+      "region": "Region B",
+      "group": "Aggregation",
+      "role": "Aggregation",
+      "x": 0.82,
+      "y": 0.39
+    },
+    {
+      "id": "access-a1",
+      "vendor": "ZTE",
+      "region": "Region A",
+      "group": "Access",
+      "role": "Access",
+      "x": 0.1,
+      "y": 0.75
+    },
+    {
+      "id": "access-a2",
+      "vendor": "Huawei",
+      "region": "Region A",
+      "group": "Access",
+      "role": "Access",
+      "x": 0.26,
+      "y": 0.75
+    },
+    {
+      "id": "access-a3",
+      "vendor": "Juniper",
+      "region": "Region A",
+      "group": "Access",
+      "role": "Access",
+      "x": 0.41,
+      "y": 0.75
+    },
+    {
+      "id": "access-b1",
+      "vendor": "ZTE",
+      "region": "Region B",
+      "group": "Access",
+      "role": "Access",
+      "x": 0.59,
+      "y": 0.75
+    },
+    {
+      "id": "access-b2",
+      "vendor": "Huawei",
+      "region": "Region B",
+      "group": "Access",
+      "role": "Access",
+      "x": 0.74,
+      "y": 0.75
+    },
+    {
+      "id": "access-b3",
+      "vendor": "ZTE",
+      "region": "Region B",
+      "group": "Access",
+      "role": "Access",
+      "x": 0.9,
+      "y": 0.75
+    }
+  ],
+  "links": [
+    {
+      "id": "link-01",
+      "a": "core-01",
+      "b": "core-02",
+      "interface_a": "lab-port-1a",
+      "interface_b": "lab-port-1b",
+      "capacity_mbps": 100000,
+      "traffic_mbps": 37000.0,
+      "up": true
+    },
+    {
+      "id": "link-02",
+      "a": "core-01",
+      "b": "agg-a1",
+      "interface_a": "lab-port-2a",
+      "interface_b": "lab-port-2b",
+      "capacity_mbps": 10000,
+      "traffic_mbps": 9200.0,
+      "up": true
+    },
+    {
+      "id": "link-03",
+      "a": "core-02",
+      "b": "agg-a2",
+      "interface_a": "lab-port-3a",
+      "interface_b": "lab-port-3b",
+      "capacity_mbps": 10000,
+      "traffic_mbps": 6100.0,
+      "up": true
+    },
+    {
+      "id": "link-04",
+      "a": "core-01",
+      "b": "agg-a2",
+      "interface_a": "lab-port-4a",
+      "interface_b": "lab-port-4b",
+      "capacity_mbps": 10000,
+      "traffic_mbps": 2500.0,
+      "up": true
+    },
+    {
+      "id": "link-05",
+      "a": "core-02",
+      "b": "agg-b2",
+      "interface_a": "lab-port-5a",
+      "interface_b": "lab-port-5b",
+      "capacity_mbps": 10000,
+      "traffic_mbps": 8700.0,
+      "up": true
+    },
+    {
+      "id": "link-06",
+      "a": "core-01",
+      "b": "agg-b1",
+      "interface_a": "lab-port-6a",
+      "interface_b": "lab-port-6b",
+      "capacity_mbps": 10000,
+      "traffic_mbps": 5400.0,
+      "up": true
+    },
+    {
+      "id": "link-07",
+      "a": "core-02",
+      "b": "agg-b1",
+      "interface_a": "lab-port-7a",
+      "interface_b": "lab-port-7b",
+      "capacity_mbps": 10000,
+      "traffic_mbps": 3000.0,
+      "up": true
+    },
+    {
+      "id": "link-08",
+      "a": "agg-a1",
+      "b": "agg-a2",
+      "interface_a": "lab-port-8a",
+      "interface_b": "lab-port-8b",
+      "capacity_mbps": 10000,
+      "traffic_mbps": 4900.0,
+      "up": true
+    },
+    {
+      "id": "link-09",
+      "a": "agg-b1",
+      "b": "agg-b2",
+      "interface_a": "lab-port-9a",
+      "interface_b": "lab-port-9b",
+      "capacity_mbps": 10000,
+      "traffic_mbps": 6300.0,
+      "up": true
+    },
+    {
+      "id": "link-10",
+      "a": "agg-a1",
+      "b": "access-a1",
+      "interface_a": "lab-port-10a",
+      "interface_b": "lab-port-10b",
+      "capacity_mbps": 1000,
+      "traffic_mbps": 310.0,
+      "up": true
+    },
+    {
+      "id": "link-11",
+      "a": "agg-a2",
+      "b": "access-a1",
+      "interface_a": "lab-port-11a",
+      "interface_b": "lab-port-11b",
+      "capacity_mbps": 1000,
+      "traffic_mbps": 140.0,
+      "up": true
+    },
+    {
+      "id": "link-12",
+      "a": "agg-a1",
+      "b": "access-a2",
+      "interface_a": "lab-port-12a",
+      "interface_b": "lab-port-12b",
+      "capacity_mbps": 1000,
+      "traffic_mbps": 830.0,
+      "up": true
+    },
+    {
+      "id": "link-13",
+      "a": "agg-a2",
+      "b": "access-a2",
+      "interface_a": "lab-port-13a",
+      "interface_b": "lab-port-13b",
+      "capacity_mbps": 1000,
+      "traffic_mbps": 720.0,
+      "up": true
+    },
+    {
+      "id": "link-14",
+      "a": "agg-a2",
+      "b": "access-a3",
+      "interface_a": "lab-port-14a",
+      "interface_b": "lab-port-14b",
+      "capacity_mbps": 1000,
+      "traffic_mbps": 350.0,
+      "up": true
+    },
+    {
+      "id": "link-15",
+      "a": "agg-a1",
+      "b": "access-a3",
+      "interface_a": "lab-port-15a",
+      "interface_b": "lab-port-15b",
+      "capacity_mbps": 1000,
+      "traffic_mbps": 0.0,
+      "up": false
+    },
+    {
+      "id": "link-16",
+      "a": "agg-b1",
+      "b": "access-b1",
+      "interface_a": "lab-port-16a",
+      "interface_b": "lab-port-16b",
+      "capacity_mbps": 1000,
+      "traffic_mbps": 440.0,
+      "up": true
+    },
+    {
+      "id": "link-17",
+      "a": "agg-b2",
+      "b": "access-b1",
+      "interface_a": "lab-port-17a",
+      "interface_b": "lab-port-17b",
+      "capacity_mbps": 1000,
+      "traffic_mbps": 570.0,
+      "up": true
+    },
+    {
+      "id": "link-18",
+      "a": "agg-b1",
+      "b": "access-b2",
+      "interface_a": "lab-port-18a",
+      "interface_b": "lab-port-18b",
+      "capacity_mbps": 1000,
+      "traffic_mbps": 900.0,
+      "up": true
+    },
+    {
+      "id": "link-19",
+      "a": "agg-b2",
+      "b": "access-b2",
+      "interface_a": "lab-port-19a",
+      "interface_b": "lab-port-19b",
+      "capacity_mbps": 1000,
+      "traffic_mbps": 160.0,
+      "up": true
+    },
+    {
+      "id": "link-20",
+      "a": "agg-b2",
+      "b": "access-b3",
+      "interface_a": "lab-port-20a",
+      "interface_b": "lab-port-20b",
+      "capacity_mbps": 1000,
+      "traffic_mbps": null,
+      "up": true
+    },
+    {
+      "id": "link-21",
+      "a": "agg-b1",
+      "b": "access-b3",
+      "interface_a": "lab-port-21a",
+      "interface_b": "lab-port-21b",
+      "capacity_mbps": 1000,
+      "traffic_mbps": 420.0,
+      "up": true
+    }
+  ]
+}

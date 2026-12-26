@@ -8,6 +8,7 @@ I wanted to make these examples easy to run and understand, even without physica
 
 ## Explore the portfolio
 
+- [SNIPER topology and utilization analyzer](docs/sniper.md): interactive router map with group and region filters and failure simulation.
 - [Incident case studies](docs/case-studies.md): aggregation migration, IGP quality, BGP and MPLS L2VPN.
 - [Interactive dashboard](docs/dashboard-demo.html): download the HTML file and open it locally, or generate it with the command below.
 - [Scaling benchmark](docs/benchmark.md): an offline audit of 9,000 synthetic devices and 108,000 interfaces.
@@ -21,6 +22,7 @@ I wanted to make these examples easy to run and understand, even without physica
 | [Routing analysis](netauto/routing.py) | Summarizes routing tables, finds the best matching prefix and checks OSPF, IS-IS, BGP and LDP peers. |
 | [IGP link quality](netauto/link_quality.py) | Checks routing metrics, latency and packet loss. |
 | [Topology analysis](netauto/topology.py) | Identifies disconnected devices and links without an alternate path. |
+| [SNIPER](docs/sniper.md) | Visualizes link utilization with color-coded connections, regional filters and an optional NetworkX backend. |
 | [Optical monitoring](netauto/optics.py) | Compares SFP receive power with optical thresholds and estimated link loss. |
 | [Service assurance](netauto/services.py) | Checks MPLS L2VPN redundancy, LACP, QoS and SLA measurements. |
 | [Throughput](netauto/telemetry.py) | Calculates traffic rates from byte counters. |
@@ -54,6 +56,16 @@ The demo finds 6 high severity issues and 10 warnings. It also creates three loc
 - `reports/findings.csv`: findings for spreadsheet review
 - `reports/findings.sqlite3`: findings and normalized routing table
 - `reports/route_summary.json`: route counts by device and protocol
+
+## SNIPER network visualization
+
+```bash
+python -m netauto sniper examples/sniper_topology.json
+```
+
+Open the generated `reports/sniper.html`. The fictional topology demonstrates red overloaded links, region and group filters, interface inspection, and link failure simulation. You can also download the [ready-made SNIPER demo](docs/sniper-demo.html).
+
+See the [SNIPER guide](docs/sniper.md) for the optional NetworkX and SQLite workflows.
 
 ## Interactive dashboard
 
@@ -136,7 +148,7 @@ Keep your lab inventory in the ignored `local/` directory, using the device fiel
 ```bash
 python -m unittest discover -s tests -v
 # Optional JavaScript interaction tests (Node.js 18+)
-node --test tests/dashboard_ui.test.cjs
+node --test tests/dashboard_ui.test.cjs tests/sniper_ui.test.cjs
 ```
 
 The tests use synthetic data, mock SSH sessions and a small DOM double for dashboard interactions. They do not connect to live networks.

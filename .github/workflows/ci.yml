@@ -23,9 +23,17 @@ jobs:
       - name: Run offline audit demo
         run: python -m netauto audit examples/lab_snapshot.json --out reports
       - name: Check dashboard interactions
-        run: node --test tests/dashboard_ui.test.cjs
+        run: node --test tests/dashboard_ui.test.cjs tests/sniper_ui.test.cjs
       - name: Build dashboard and run small benchmark
         run: |
           python -m netauto dashboard examples/lab_snapshot.json --out reports/dashboard.html
           cmp reports/dashboard.html docs/dashboard-demo.html
           python -m netauto benchmark --devices 100 --ports-per-device 8 --repeats 1
+          python -m netauto sniper examples/sniper_topology.json --out reports/sniper.html
+          cmp reports/sniper.html docs/sniper-demo.html
+      - name: Validate optional NetworkX backend
+        if: matrix.python-version == '3.12'
+        run: |
+          python -m pip install ".[graph]"
+          python -m unittest discover -s tests -p test_sniper.py -v
+          python -m netauto sniper examples/sniper_topology.json --backend networkx --out reports/sniper-networkx.html

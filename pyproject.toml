@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "network-automation-portfolio"
-version = "1.1.0"
+version = "1.2.0"
 description = "Multi-vendor network operations, audit and reporting lab"
 requires-python = ">=3.10"
 authors = [{name = "Tahmid Jawad"}]
@@ -12,6 +12,7 @@ dependencies = []
 
 [project.optional-dependencies]
 ssh = ["netmiko>=4.4,<5"]
+graph = ["networkx>=3.2,<4"]
 
 [project.scripts]
 netauto = "netauto.cli:main"
@@ -20,4 +21,4 @@ netauto = "netauto.cli:main"
 include = ["netauto*"]
 
 [tool.setuptools.package-data]
-netauto = ["dashboard_template.html"]
+netauto = ["dashboard_template.html", "sniper_template.html"]
