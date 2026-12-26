@@ -63,7 +63,7 @@ The demo finds 6 high severity issues and 10 warnings. It also creates three loc
 python -m netauto sniper examples/sniper_topology.json
 ```
 
-Open the generated `reports/sniper.html`. The fictional topology demonstrates red overloaded links, region and group filters, interface inspection, and link failure simulation. You can also download the [ready-made SNIPER demo](docs/sniper-demo.html).
+Open the generated `reports/sniper.html`. The fictional topology demonstrates red overloaded links, region and group filters, interface inspection, and link failure simulation. You can also open the [live SNIPER demo](https://tahmidjawad.github.io/sniper/) or download the [standalone HTML file](docs/sniper-demo.html).
 
 See the [SNIPER guide](docs/sniper.md) for the optional NetworkX and SQLite workflows.
 

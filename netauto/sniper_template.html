@@ -14,21 +14,29 @@
 .table-scroll{overflow:auto;max-height:335px}table{width:100%;border-collapse:collapse;min-width:720px;text-align:left}th{position:sticky;top:0;background:var(--panel);color:var(--muted);font-weight:500;font-size:12px;padding:9px 10px;border-bottom:1px solid var(--line)}td{border-bottom:1px solid #253548;padding:8px 10px;font-size:13px;vertical-align:middle}.link-button{color:var(--cyan);border:0;background:transparent;min-height:0;padding:2px 0;text-align:left}.link-button:hover{text-decoration:underline}.link-row.selected{background:#22364c}.pct{font-variant-numeric:tabular-nums}.meter{width:84px;display:inline-block;height:6px;background:#2c3b4e;overflow:hidden;border-radius:4px;margin-right:9px;vertical-align:middle}.meter div{height:100%}.table-caption{color:var(--muted);font-size:12px;margin:0 0 8px}footer{margin-top:20px;font-size:12px;color:var(--muted)}a{color:var(--cyan)}
 @media(max-width:940px){main{padding:20px}.workspace{grid-template-columns:1fr}.inspector{display:grid;grid-template-columns:1fr 1fr;align-items:start}.inspector>h2,.selection-picker,.simulation-note{grid-column:1/-1}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){main{padding:12px}header{flex-wrap:wrap}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:11px}.panel{padding:12px}.inspector{display:flex}.filters>div{flex:1;min-width:120px}.filters select{width:100%}canvas{height:390px}}
+
+:root{--bg:#0d1621;--panel:#111f2c;--line:#2b4254;--ink:#eef5fd;--muted:#9db2c5;--cyan:#76e4d7;--red:#ff6b70;--amber:#ffc46e;--green:#62d4ad;--down:#8da2b6;--unknown:#aea4d7}
+header{margin-bottom:20px;align-items:flex-start}h1{font-size:clamp(34px,4.2vw,52px);font-weight:780;color:var(--cyan);letter-spacing:-.03em}.header-subtitle{font-size:clamp(18px,2.4vw,27px);font-weight:680;line-height:1.2}.header-meta{text-align:right}.header-meta .muted{margin:6px 0;font-size:13px}.mode{font-weight:650;border:0;padding:1px 0;text-transform:uppercase;letter-spacing:.04em}.back-link{font-size:12px}
+.metric{padding:16px 17px 13px}.metric span{font-size:11px;text-transform:uppercase;font-weight:650;letter-spacing:.035em}.metric strong{font-size:34px;line-height:1.22}.metric small{display:block;color:var(--muted);font-size:11px;text-align:right;margin-top:1px}.panel{padding:18px}.workspace{grid-template-columns:minmax(0,2.65fr) minmax(302px,1fr);gap:14px}.topology-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.topology-heading .muted{font-size:12px}.graph{background:#0e1a26}canvas{height:470px;min-width:660px}.legend{gap:10px 20px}.caption{font-size:12px}
+.detail{padding:13px;background:#0e1a26}.link-title{display:flex;justify-content:space-between;gap:7px;align-items:center;margin-bottom:8px}.link-title strong{color:var(--muted);text-transform:uppercase;letter-spacing:.025em;font-size:12px}.endpoints{font-size:16px;font-weight:680;margin-bottom:6px;overflow-wrap:anywhere}.util-hero{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:6px 0 7px}.util-hero strong{font-size:34px;line-height:1.2;letter-spacing:-.02em}.util-hero span{color:var(--muted);font-size:12px}.util-track{height:10px;background:#263a4d;border-radius:8px;overflow:hidden;margin-bottom:9px}.util-track div{height:100%;border-radius:8px}.inspector{gap:11px}.inspector h2{margin-bottom:0}.kv{padding:5px 0}.bridge-finding{margin:9px 0;padding:10px 11px;background:#1a2530;border:1px solid #735b35;border-radius:7px}.bridge-finding h3{color:var(--amber);font-size:12px;margin:0 0 3px}.bridge-finding p{font-size:12px;color:var(--muted);margin:4px 0}.bridge-finding button{padding:2px 0;background:none;color:var(--ink);border:0;min-height:0;font-size:12px;font-weight:650;text-align:left}.bridge-finding button:hover{text-decoration:underline}.state-counts{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}.state-count{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}.state-count b{font-variant-numeric:tabular-nums}.state-count i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+body.embed main{padding:0;max-width:none}body.embed header,body.embed .metrics,body.embed aside,body.embed .inventory-panel,body.embed footer,body.embed .filters,body.embed .caption{display:none}body.embed .workspace{display:block;margin:0}body.embed .workspace>.panel{border:0;border-radius:0;padding:12px;background:#0e1a26}body.embed canvas{height:315px;min-width:600px}body.embed .legend{font-size:10px;gap:7px 12px}
+@media(max-width:940px){.workspace{grid-template-columns:1fr}.header-meta{text-align:left}.inspector{display:grid;grid-template-columns:1fr 1fr}.inspector h2,.selection-picker,.link-states{grid-column:1/-1}}
+@media(max-width:560px){header{flex-wrap:wrap}.inspector{display:flex}.header-meta{display:flex;flex-direction:column;gap:2px}.metric small{text-align:left}.metric strong{font-size:27px}canvas{height:400px}.panel{padding:12px}body.embed canvas{height:285px}}
 </style>
 </head>
 <body>
 <main>
-<header><div><h1>SNIPER</h1><p class="muted">Network topology and link utilization analyzer</p></div><div class="mode">Offline lab snapshot</div></header>
+<header><div><h1>SNIPER</h1><p class="header-subtitle">Network topology &amp; link utilization</p></div><div class="header-meta"><div class="mode">Offline lab snapshot</div><p class="muted">Fictional, multi-vendor topology</p><a class="back-link" href="https://tahmidjawad.github.io/">← Back to portfolio</a></div></header>
 <section class="metrics" aria-label="Whole network summary">
-<div class="metric"><span>Routers</span><strong id="router-count">0</strong></div>
-<div class="metric"><span>Links</span><strong id="link-count">0</strong></div>
-<div class="metric"><span>Utilization &gt; 80%</span><strong class="high" id="high-count">0</strong></div>
-<div class="metric"><span>Utilization &gt; 50% to 80%</span><strong class="elevated" id="elevated-count">0</strong></div>
-<div class="metric"><span>Unavailable links</span><strong class="down" id="down-count">0</strong></div>
+<div class="metric"><span>Routers</span><strong id="router-count">0</strong><small id="vendor-count"></small></div>
+<div class="metric"><span>Physical links</span><strong id="link-count">0</strong><small id="operational-count"></small></div>
+<div class="metric"><span>High utilization</span><strong class="high" id="high-count">0</strong><small>Above 80%</small></div>
+<div class="metric"><span>Elevated</span><strong class="elevated" id="elevated-count">0</strong><small>Above 50% to 80%</small></div>
+<div class="metric"><span>Unavailable</span><strong class="down" id="down-count">0</strong><small id="unknown-count"></small></div>
 </section>
 <section class="workspace">
 <div class="panel">
-<h2>Topology explorer</h2>
+<div class="topology-heading"><h2>Topology explorer</h2><span id="topology-summary" class="muted"></span></div>
 <div class="filters">
 <div><label for="region">Region</label><select id="region"><option value="">All regions</option></select></div>
 <div><label for="group">Router group</label><select id="group"><option value="">All groups</option></select></div>
@@ -42,18 +50,19 @@
 <p class="caption" id="visible-count" aria-live="polite"></p>
 </div>
 <aside class="panel inspector">
-<h2>Inspect and simulate</h2>
+<h2>Link &amp; router inspection</h2>
 <div class="selection-picker"><label class="small-label" for="router-select">Select a router (or choose it on the map)</label><select id="router-select"><option value="">Select a router</option></select></div>
 <div id="detail" class="detail" aria-live="polite"></div>
 <div>
 <h3>Whole network resilience</h3>
 <div class="resilience"><div class="stat"><span>Connected components</span><strong id="components">0</strong><span id="base-components"></span></div><div class="stat"><span>Bridge links</span><strong id="bridges">0</strong><span id="base-bridges"></span></div></div>
-<div class="action-row"><button type="button" id="simulate" disabled>Simulate selected link failure</button><button type="button" id="reset">Reset</button></div>
+<div id="bridge-finding" class="bridge-finding"></div><div class="action-row"><button type="button" id="simulate" disabled>Simulate selected link failure</button><button type="button" id="reset">Reset</button></div>
 <p class="simulation-note" id="simulation-note" aria-live="polite">No simulated failures. Select a link to test a failure.</p>
 </div>
+<div class="link-states"><h3>Link states</h3><div id="state-counts"></div></div>
 </aside>
 </section>
-<section class="panel"><h2>Link inventory</h2><p class="table-caption">Select a link to inspect its endpoints, interfaces and utilization.</p><div class="table-scroll"><table><thead><tr><th>Link</th><th>Endpoint A</th><th>Endpoint B</th><th>Capacity</th><th>Utilization</th><th>State</th></tr></thead><tbody id="link-table"></tbody></table></div></section>
+<section class="panel inventory-panel"><h2>Link inventory</h2><p class="table-caption">Select a link to inspect its endpoints, interfaces and utilization.</p><div class="table-scroll"><table><thead><tr><th>Link</th><th>Endpoint A</th><th>Endpoint B</th><th>Capacity</th><th>Utilization</th><th>State</th></tr></thead><tbody id="link-table"></tbody></table></div></section>
 <noscript><p class="muted">Enable JavaScript to explore the topology. The JSON snapshot can be inspected with the command-line analyzer.</p></noscript>
 <footer>SNIPER laboratory edition by <a href="https://github.com/Tahmidjawad/network-automation">Tahmid Jawad</a>. Source: supplied offline snapshot. Failure simulation never changes device state.</footer>
 </main>
@@ -61,8 +70,9 @@
 <script>
 "use strict";
 const data=JSON.parse(document.getElementById("sniper-data").textContent);
+if(typeof location!=="undefined"&&new URLSearchParams(location.search).get("embed")==="1")document.body.classList.add("embed");
 const el=id=>document.getElementById(id);
-const colors={normal:"#73d8a7",elevated:"#f8bf5e",high:"#ff7478",down:"#8293ac",unknown:"#a6a4bf",simulated:"#bd9cff"};
+const colors={normal:"#62d4ad",elevated:"#ffc46e",high:"#ff6b70",down:"#8da2b6",unknown:"#aea4d7",simulated:"#bd9cff"};
 const statusLabels={normal:"Normal",elevated:"Elevated",high:"High",down:"Down",unknown:"Unknown",simulated:"Simulated down"};
 const routers=new Map(data.routers.map(r=>[r.id,r]));
 let selected={type:"link",id:(data.links.find(l=>l.status==="high")||data.links[0]||{}).id};
@@ -109,6 +119,25 @@ function renderMetrics(){
  const active=data.links.map(linkState);el("router-count").textContent=data.routers.length;el("link-count").textContent=data.links.length;
  el("high-count").textContent=active.filter(s=>s==="high").length;el("elevated-count").textContent=active.filter(s=>s==="elevated").length;el("down-count").textContent=active.filter(s=>s==="down"||s==="simulated").length;
  const stats=analyze();el("components").textContent=stats.components;el("bridges").textContent=stats.bridges.size;el("base-components").textContent="Baseline: "+data.statistics.components;el("base-bridges").textContent="Baseline: "+data.statistics.bridge_ids.length;
+ el("vendor-count").textContent=new Set(data.routers.map(r=>r.vendor)).size+" vendors";
+ el("operational-count").textContent=active.filter(s=>s!=="down"&&s!=="simulated").length+" operational";
+ el("unknown-count").textContent=active.filter(s=>s==="unknown").length+" measurement unknown";
+ const states=el("state-counts");states.replaceChildren();states.className="state-counts";
+ for(const state of ["normal","elevated","high","down","unknown","simulated"]){
+  const count=active.filter(s=>s===state).length;if(state==="simulated"&&!count)continue;
+  const row=document.createElement("div"),name=document.createElement("span"),dot=document.createElement("i");
+  row.className="state-count";dot.style.background=colors[state];name.append(dot,text("span",statusLabels[state]));
+  const number=text("b",String(count));number.style.color=colors[state];row.append(name,number);states.append(row);
+ }
+ const finding=el("bridge-finding");finding.replaceChildren();
+ if(stats.bridges.size){
+  finding.append(text("h3","Resilience finding"));
+  for(const id of [...stats.bridges].slice(0,3)){
+   const link=data.links.find(l=>l.id===id),button=text("button",id+" · "+link.a+" ↔ "+link.b);
+   button.type="button";button.addEventListener("click",()=>selectItem("link",id));finding.append(button);
+  }
+  finding.append(text("p","Loss of any listed active link increases the component count."));
+ }else{finding.append(text("h3","No active bridge links"),text("p","No single active link increases the component count in this snapshot."));}
  el("simulation-note").textContent=failed.size?failed.size+" simulated failure"+(failed.size===1?"":"s")+". Whole-network metrics updated.":"No simulated failures. Select a link to test a failure.";
 }
 function kv(parent,label,value,cls){const row=document.createElement("div");row.className="kv";row.append(text("span",label),text("strong",String(value),cls));parent.append(row);}
@@ -125,8 +154,15 @@ function renderDetail(){
   el("simulate").disabled=true;
  }else{
   const state=linkState(current);
-  kv(root,"State",statusLabels[state],"status-pill "+state);kv(root,"Endpoint A",current.a);kv(root,"Interface A",current.interface_a);kv(root,"Endpoint B",current.b);kv(root,"Interface B",current.interface_b);
-  kv(root,"Capacity",fmt(current.capacity_mbps)+" Mbps");kv(root,"Observed traffic",current.traffic_mbps===null?"Unavailable":fmt(current.traffic_mbps)+" Mbps");kv(root,"Utilization",pct(current),state);
+  root.replaceChildren();
+  const linkTitle=document.createElement("div");linkTitle.className="link-title";linkTitle.append(text("strong",current.id),text("span",statusLabels[state],"status-pill "+state));root.append(linkTitle);
+  root.append(text("div",current.a+" ↔ "+current.b,"endpoints"));
+  const hero=document.createElement("div");hero.className="util-hero";const utilizationLabel=text("strong",pct(current));utilizationLabel.style.color=colors[state];
+  const unit=current.capacity_mbps>=1000?1000:1, suffix=unit===1000?" Gbps":" Mbps";
+  hero.append(utilizationLabel,text("span",current.traffic_mbps===null?"Unavailable":fmt(current.traffic_mbps/unit)+" / "+fmt(current.capacity_mbps/unit)+suffix));root.append(hero);
+  const track=document.createElement("div"),fill=document.createElement("div");track.className="util-track";fill.style.width=Math.max(0,Math.min(100,current.utilization||0))+"%";fill.style.background=colors[state];track.append(fill);root.append(track);
+  kv(root,"Measured traffic",current.traffic_mbps===null?"Unavailable":fmt(current.traffic_mbps)+" Mbps");
+  kv(root,"Capacity",fmt(current.capacity_mbps)+" Mbps");kv(root,"Interface A",current.interface_a);kv(root,"Interface B",current.interface_b);
   const bridge=analyze().bridges.has(current.id);kv(root,"Bridge link",bridge?"Yes":"No");
   root.append(text("p",failed.has(current.id)?"This link is disabled only in the temporary graph simulation.":"Utilization remains the observed snapshot value.","message"));
   el("simulate").disabled=!current.up;el("simulate").textContent=failed.has(current.id)?"Restore selected link":"Simulate selected link failure";
@@ -143,36 +179,55 @@ function renderTable(){
  }
  if(!visibleLinks.length){const tr=document.createElement("tr"),td=text("td","No links match these filters.");td.colSpan=6;tr.append(td);root.append(tr);}
 }
+function roundBox(ctx,x,y,w,h,r){
+ ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);
+}
 function draw(){
  const canvas=el("graph"),w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
  const scale=Math.min(2,window.devicePixelRatio||1);canvas.width=w*scale;canvas.height=h*scale;
  const ctx=canvas.getContext("2d");ctx.scale(scale,scale);ctx.clearRect(0,0,w,h);nodePositions=new Map();edgePositions=[];
- if(!visibleRouters.length){ctx.fillStyle="#a2b3c9";ctx.font="14px system-ui";ctx.textAlign="center";ctx.fillText("No routers match these filters.",w/2,h/2);return;}
- const margin=Math.min(55,w*.12),vMargin=47,n=visibleRouters.length;
+ if(!visibleRouters.length){ctx.fillStyle="#9db2c5";ctx.font="14px system-ui";ctx.textAlign="center";ctx.fillText("No routers match these filters.",w/2,h/2);return;}
+ const n=visibleRouters.length,compact=w<720,cardW=n<=30?(compact?82:104):20,cardH=n<=30?(compact?38:43):20;
+ const margin=cardW/2+18,vMargin=cardH/2+42;
  const explicit=visibleRouters.every(r=>Number.isFinite(r.x)&&Number.isFinite(r.y));
  const xs=visibleRouters.map(r=>r.x),ys=visibleRouters.map(r=>r.y),minX=explicit?Math.min(...xs):0,maxX=explicit?Math.max(...xs):1,minY=explicit?Math.min(...ys):0,maxY=explicit?Math.max(...ys):1;
  for(let i=0;i<n;i++){
   const r=visibleRouters[i];let x,y;
   if(explicit){x=margin+(w-margin*2)*(maxX===minX?.5:(r.x-minX)/(maxX-minX));y=vMargin+(h-vMargin*2)*(maxY===minY?.5:(r.y-minY)/(maxY-minY));}
   else {const t=2*Math.PI*i/n-Math.PI/2;x=w/2+Math.min(w*.38,h*.40)*Math.cos(t);y=h/2+Math.min(w*.37,h*.40)*Math.sin(t);}
-  nodePositions.set(r.id,{x,y});
+  nodePositions.set(r.id,{x,y,w:cardW,h:cardH});
+ }
+ if(explicit&&n<=30){
+  const groups=new Map();
+  for(const router of visibleRouters){if(!groups.has(router.region))groups.set(router.region,[]);groups.get(router.region).push(nodePositions.get(router.id));}
+  for(const [region,points] of groups){
+   const min=Math.min(...points.map(p=>p.x)),max=Math.max(...points.map(p=>p.x)),top=Math.min(...points.map(p=>p.y)),bottom=Math.max(...points.map(p=>p.y));
+   ctx.font="700 12px system-ui";ctx.textAlign="left";ctx.fillStyle="#9db2c5";
+   if(region.toLowerCase().includes("core")){ctx.textAlign="center";ctx.fillText(region.toUpperCase(),(min+max)/2,Math.max(14,top-cardH/2-13));continue;}
+   const left=Math.max(7,min-cardW/2-10),right=Math.min(w-7,max+cardW/2+10),boxTop=Math.max(7,top-cardH/2-30),boxBottom=Math.min(h-7,bottom+cardH/2+20);
+   roundBox(ctx,left,boxTop,right-left,boxBottom-boxTop,7);ctx.fillStyle="#101f2c";ctx.fill();ctx.strokeStyle="#2b4254";ctx.lineWidth=1;ctx.stroke();ctx.fillStyle="#9db2c5";ctx.fillText(region.toUpperCase(),left+10,boxTop+15);
+  }
  }
  const pairs=new Map();for(const link of visibleLinks){const key=JSON.stringify([link.a,link.b].sort());if(!pairs.has(key))pairs.set(key,[]);pairs.get(key).push(link);}
+ const edgeLabels=[];
  for(const links of pairs.values())for(let i=0;i<links.length;i++){
   const l=links[i],a=nodePositions.get(l.a),b=nodePositions.get(l.b),d=Math.hypot(b.x-a.x,b.y-a.y)||1,off=(i-(links.length-1)/2)*10;
-  const direction=l.a<l.b?1:-1;
-  const sx=-(b.y-a.y)*off*direction/d,sy=(b.x-a.x)*off*direction/d,p={x:a.x+sx,y:a.y+sy},q={x:b.x+sx,y:b.y+sy};
+  const direction=l.a<l.b?1:-1;const sx=-(b.y-a.y)*off*direction/d,sy=(b.x-a.x)*off*direction/d,p={x:a.x+sx,y:a.y+sy},q={x:b.x+sx,y:b.y+sy};
   const state=linkState(l),chosen=selected.type==="link"&&selected.id===l.id;
-  edgePositions.push({id:l.id,p,q});ctx.beginPath();ctx.setLineDash(["down","simulated","unknown"].includes(state)?[6,5]:[]);ctx.strokeStyle=colors[state];ctx.lineWidth=chosen?5:state==="high"?3.2:2;ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
-  if(el("labels").checked||state==="high"||chosen){const label=pct(l),x=(p.x+q.x)/2,y=(p.y+q.y)/2;ctx.font="bold 11px system-ui";ctx.textAlign="center";const width=ctx.measureText(label).width+11;ctx.fillStyle="#101b2a";ctx.fillRect(x-width/2,y-9,width,18);ctx.fillStyle=colors[state];ctx.fillText(label,x,y+4);}
+  edgePositions.push({id:l.id,p,q});ctx.beginPath();ctx.setLineDash(state==="unknown"?[2,5]:["down","simulated"].includes(state)?[7,5]:[]);ctx.strokeStyle=colors[state];ctx.lineWidth=chosen?4.7:state==="high"?3.2:2.1;ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
+  if(el("labels").checked||state==="high"||chosen)edgeLabels.push({label:pct(l),state,x:(p.x+q.x)/2,y:(p.y+q.y)/2});
  }
  ctx.setLineDash([]);
- for(const r of visibleRouters){const p=nodePositions.get(r.id),chosen=selected.type==="router"&&selected.id===r.id;const radius=r.role==="Core"?13:10;ctx.beginPath();ctx.arc(p.x,p.y,radius,0,Math.PI*2);ctx.fillStyle=chosen?"#59d1ce":"#2d536d";ctx.fill();ctx.strokeStyle=chosen?"#eef3fb":"#59d1ce";ctx.lineWidth=chosen?3:2;ctx.stroke();if(n<=30){ctx.font="600 11px system-ui";ctx.textAlign="center";ctx.fillStyle="#eef3fb";ctx.fillText(r.id,p.x,p.y+radius+14);}}
+ for(const {label,state,x,y} of edgeLabels){ctx.font="700 11px system-ui";ctx.textAlign="center";const width=ctx.measureText(label).width+14;roundBox(ctx,x-width/2,y-9,width,18,4);ctx.fillStyle=state==="high"?"#42262d":"#10202f";ctx.fill();ctx.strokeStyle=colors[state];ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=colors[state];ctx.fillText(label,x,y+4);}
+ for(const r of visibleRouters){const p=nodePositions.get(r.id),chosen=selected.type==="router"&&selected.id===r.id;const cw=p.w,ch=p.h;
+  roundBox(ctx,p.x-cw/2,p.y-ch/2,cw,ch,6);ctx.fillStyle=chosen?"#254a56":"#192d3e";ctx.fill();ctx.strokeStyle=chosen?"#76e4d7":r.role==="Core"?"#5696b1":"#3f5b70";ctx.lineWidth=chosen?2.5:1.5;ctx.stroke();
+  if(n<=30){ctx.font=(compact?"600 10px":"650 12px")+" system-ui";ctx.textAlign="center";ctx.fillStyle="#eef5fd";ctx.fillText(r.id,p.x,p.y-2);ctx.font="10px system-ui";ctx.fillStyle="#9db2c5";ctx.fillText(r.vendor,p.x,p.y+12);}
+ }
  canvas.setAttribute("aria-label","Topology with "+visibleRouters.length+" visible routers and "+visibleLinks.length+" visible links. Use router selector and link inventory for accessible selection.");
 }
 function segmentDistance(x,y,p,q){const dx=q.x-p.x,dy=q.y-p.y,t=Math.max(0,Math.min(1,((x-p.x)*dx+(y-p.y)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-p.x-t*dx,y-p.y-t*dy);}
-el("graph").addEventListener("click",event=>{const rect=el("graph").getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;for(const [id,p] of nodePositions)if(Math.hypot(x-p.x,y-p.y)<17){selectItem("router",id);return;}let best=null,dist=12;for(const e of edgePositions){const d=segmentDistance(x,y,e.p,e.q);if(d<dist){dist=d;best=e;}}if(best)selectItem("link",best.id);});
-function render(){scope();renderMetrics();renderDetail();renderTable();el("visible-count").textContent=visibleRouters.length+" of "+data.routers.length+" routers | "+visibleLinks.length+" of "+data.links.length+" links visible. Metrics and failure analysis cover the whole network.";draw();}
+el("graph").addEventListener("click",event=>{const rect=el("graph").getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;for(const [id,p] of nodePositions)if(Math.abs(x-p.x)<=p.w/2+3&&Math.abs(y-p.y)<=p.h/2+3){selectItem("router",id);return;}let best=null,dist=12;for(const e of edgePositions){const d=segmentDistance(x,y,e.p,e.q);if(d<dist){dist=d;best=e;}}if(best)selectItem("link",best.id);});
+function render(){scope();el("topology-summary").textContent=visibleRouters.length+" routers · "+visibleLinks.length+" links";renderMetrics();renderDetail();renderTable();el("visible-count").textContent=visibleRouters.length+" of "+data.routers.length+" routers | "+visibleLinks.length+" of "+data.links.length+" links visible. Metrics and failure analysis cover the whole network.";draw();}
 for(const id of ["region","group","status","neighbors","labels","search"])el(id).addEventListener(id==="search"?"input":"change",render);
 el("router-select").addEventListener("change",()=>{if(el("router-select").value)selectItem("router",el("router-select").value);});
 el("simulate").addEventListener("click",()=>{if(selected.type!=="link")return;const l=data.links.find(l=>l.id===selected.id);if(!l||!l.up)return;if(failed.has(l.id))failed.delete(l.id);else failed.add(l.id);render();});

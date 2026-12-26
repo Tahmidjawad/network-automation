@@ -21,7 +21,7 @@ class Element {
   getBoundingClientRect() {return {left:0,top:0};}
   getContext() {
     const methods = Object.fromEntries(["scale","clearRect","beginPath","setLineDash","moveTo",
-      "lineTo","stroke","arc","fill","fillText","fillRect"].map(k=>[k,()=>{}]));
+      "lineTo","stroke","arc","fill","fillText","fillRect","roundRect","rect"].map(k=>[k,()=>{}]));
     return {...methods,measureText:s=>({width:s.length*6})};
   }
 }

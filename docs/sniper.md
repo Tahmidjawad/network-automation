@@ -10,6 +10,8 @@ python -m netauto sniper examples/sniper_topology.json
 
 Open `reports/sniper.html` in your browser. Alternatively, download the [ready-made HTML demonstration](sniper-demo.html) and open it directly. No network connection or web server is required.
 
+You can also explore the [live SNIPER portfolio demo](https://tahmidjawad.github.io/sniper/).
+
 The sample has 12 routers across two fictional regions and a shared core, with 21 links.
 
 | Link classification | Demo count |
@@ -25,7 +27,7 @@ A link uses the ratio of observed traffic in Mbps to capacity in Mbps. The color
 ## What to explore
 
 - Filter by region, router group, utilization band, or router/link name. Enable neighboring routers to see the connections into the selected scope.
-- Select an individual router or link on the graph. The inspector shows router role, region and vendor, or link endpoints, interfaces, observed traffic, capacity and utilization.
+- Select an individual router or link on the region-separated graph. Router cards also display their vendor. The inspector shows router role, region and vendor, or link endpoints, interfaces, observed traffic, capacity and utilization.
 - Select link-14 and click **Simulate selected link failure**. The access router loses its only active connection, increasing the number of connected components from one to two.
 - Reset the simulation to restore the baseline. No real device is contacted or changed.
 
