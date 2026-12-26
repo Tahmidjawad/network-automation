@@ -1,0 +1,236 @@
+{
+  "devices": [
+    {
+      "name": "lab-pe-01",
+      "address": "192.0.2.10",
+      "vendor": "huawei",
+      "model": "lab-router-a",
+      "serial": "LAB-A001",
+      "version": "lab-1.0"
+    },
+    {
+      "name": "lab-pe-02",
+      "address": "192.0.2.20",
+      "vendor": "juniper",
+      "model": "lab-router-b",
+      "serial": "LAB-B001",
+      "version": "lab-2.0"
+    },
+    {
+      "name": "lab-agg-01",
+      "address": "192.0.2.30",
+      "vendor": "zte",
+      "model": "lab-router-c",
+      "serial": "LAB-C001",
+      "version": "lab-3.0"
+    }
+  ],
+  "ports": [
+    {
+      "device": "lab-pe-01",
+      "name": "uplink-1",
+      "admin_up": true,
+      "oper_up": true,
+      "capacity_mbps": 10000,
+      "traffic_mbps": 8500,
+      "address": "198.51.100.1/30"
+    },
+    {
+      "device": "lab-pe-02",
+      "name": "uplink-1",
+      "admin_up": true,
+      "oper_up": true,
+      "capacity_mbps": 10000,
+      "traffic_mbps": 3500,
+      "address": "198.51.100.2/30"
+    },
+    {
+      "device": "lab-agg-01",
+      "name": "uplink-2",
+      "admin_up": true,
+      "oper_up": false,
+      "capacity_mbps": 1000,
+      "traffic_mbps": 0
+    }
+  ],
+  "hardware": [
+    {
+      "device": "lab-pe-01",
+      "slot": "power-1",
+      "state": "ok"
+    },
+    {
+      "device": "lab-pe-02",
+      "slot": "fan-1",
+      "state": "degraded"
+    }
+  ],
+  "routes": [
+    {
+      "device": "lab-pe-01",
+      "protocol": "ISIS",
+      "prefix": "203.0.113.0/24",
+      "next_hop": "198.51.100.2"
+    },
+    {
+      "device": "lab-pe-01",
+      "protocol": "BGP",
+      "prefix": "203.0.113.64/26",
+      "next_hop": "198.51.100.2"
+    },
+    {
+      "device": "lab-pe-01",
+      "protocol": "BGP",
+      "prefix": "0.0.0.0/0",
+      "next_hop": "198.51.100.2"
+    },
+    {
+      "device": "lab-pe-02",
+      "protocol": "STATIC",
+      "prefix": "198.51.100.0/30",
+      "next_hop": "198.51.100.1"
+    }
+  ],
+  "peers": [
+    {
+      "device": "lab-pe-01",
+      "peer": "lab-pe-02",
+      "protocol": "ISIS",
+      "state": "up"
+    },
+    {
+      "device": "lab-pe-01",
+      "peer": "lab-pe-02",
+      "protocol": "LDP",
+      "state": "operational"
+    },
+    {
+      "device": "lab-pe-02",
+      "peer": "lab-pe-01",
+      "protocol": "BGP",
+      "state": "idle"
+    }
+  ],
+  "expected_peers": [
+    {
+      "device": "lab-pe-01",
+      "peer": "lab-pe-02",
+      "protocol": "ISIS"
+    },
+    {
+      "device": "lab-pe-01",
+      "peer": "lab-pe-02",
+      "protocol": "LDP"
+    },
+    {
+      "device": "lab-pe-02",
+      "peer": "lab-pe-01",
+      "protocol": "BGP"
+    },
+    {
+      "device": "lab-agg-01",
+      "peer": "lab-pe-02",
+      "protocol": "OSPF"
+    }
+  ],
+  "optics": [
+    {
+      "device": "lab-pe-01",
+      "interface": "uplink-1",
+      "rx_dbm": -9.2,
+      "low_dbm": -18,
+      "high_dbm": -2,
+      "peer_tx_dbm": -3,
+      "max_loss_db": 9
+    },
+    {
+      "device": "lab-pe-02",
+      "interface": "uplink-1",
+      "rx_dbm": -20,
+      "low_dbm": -18,
+      "high_dbm": -2,
+      "peer_tx_dbm": -3,
+      "max_loss_db": 9
+    }
+  ],
+  "links": [
+    {
+      "a": "lab-pe-01",
+      "b": "lab-pe-02",
+      "name": "nni-1",
+      "up": true
+    },
+    {
+      "a": "lab-pe-02",
+      "b": "lab-agg-01",
+      "name": "nni-2",
+      "up": true
+    },
+    {
+      "a": "lab-pe-01",
+      "b": "lab-agg-01",
+      "name": "nni-3",
+      "up": false
+    }
+  ],
+  "circuits": [
+    {
+      "device": "lab-pe-01",
+      "id": "lab-vpn-100",
+      "primary_up": true,
+      "backup_up": false
+    }
+  ],
+  "bundles": [
+    {
+      "device": "lab-pe-02",
+      "name": "lab-lag-1",
+      "active_members": 1,
+      "minimum_members": 2
+    }
+  ],
+  "policies": [
+    {
+      "device": "lab-agg-01",
+      "interface": "access-1",
+      "expected_mbps": 100,
+      "configured_mbps": 80
+    }
+  ],
+  "probes": [
+    {
+      "device": "lab-pe-01",
+      "target": "lab-pe-02",
+      "loss_pct": 1.2,
+      "latency_ms": 34,
+      "loss_limit_pct": 1,
+      "latency_limit_ms": 50
+    }
+  ],
+  "link_quality": [
+    {
+      "device": "lab-pe-01",
+      "link": "nni-1",
+      "configured_metric": 30,
+      "expected_metric": 20,
+      "latency_ms": 12,
+      "loss_pct": 0.1,
+      "latency_limit_ms": 30,
+      "loss_limit_pct": 1
+    }
+  ],
+  "configuration_baselines": [
+    {
+      "device": "lab-agg-01",
+      "subject": "training-vpn-vlan",
+      "expected": 100,
+      "observed": 200
+    },
+    {
+      "device": "lab-pe-01",
+      "subject": "AAA policy configured",
+      "expected": true,
+      "observed": true
+    }
+  ]
+}

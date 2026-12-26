@@ -1,0 +1,4 @@
+hostname lab-pe-01
+interface lab-uplink-1
+ description Lab transport link
+ rate-mbps 200

@@ -1,0 +1,6 @@
+{
+  "device": "lab-agg-01",
+  "objective": "Illustrate a capacity upgrade in a training topology",
+  "before": {"interface":"access-1","rate_mbps":100,"redundant_path":true},
+  "proposed": {"interface":"access-1","rate_mbps":200,"redundant_path":true}
+}
