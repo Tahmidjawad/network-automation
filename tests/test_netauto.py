@@ -36,6 +36,30 @@ class NetworkAutomationTest(unittest.TestCase):
         self.assertEqual(len(summaries), 3)
         self.assertTrue(all(f.severity in {"high", "warning"} for f in findings))
 
+    def test_unknown_device_reference(self):
+        self.lab["optics"][0]["device"] = "missing"
+        with self.assertRaisesRegex(ValueError, "unknown device"):
+            run_audit(self.lab)
+
+    def test_reject_string_status(self):
+        self.lab["ports"][0]["oper_up"] = "false"
+        with self.assertRaisesRegex(ValueError, "true or false"):
+            run_audit(self.lab)
+
+    def test_reject_invalid_probe_threshold(self):
+        self.lab["probes"][0]["loss_limit_pct"] = 110
+        with self.assertRaises(ValueError):
+            run_audit(self.lab)
+
+    def test_store_routes(self):
+        with tempfile.TemporaryDirectory() as path:
+            db = Path(path) / "report.db"
+            save_findings(db, [], self.lab["routes"])
+            save_findings(db, [], self.lab["routes"][:1])
+            with sqlite3.connect(db) as conn:
+                rows = conn.execute("SELECT prefix FROM routes").fetchall()
+                self.assertEqual(rows, [("203.0.113.0/24",)])
+
     def test_inventory_duplicate_ip(self):
         ports = self.lab["ports"][:2]
         ports[1]["address"] = ports[0]["address"]
@@ -89,6 +113,12 @@ class NetworkAutomationTest(unittest.TestCase):
         self.assertFalse(p["execution_enabled"])
         self.assertEqual(p["rollback"], {"rate":100})
         self.assertIn("-rate 100", configuration_diff("rate 100\n", "rate 200\n"))
+
+    def test_change_plan_missing_field(self):
+        plan = review_plan(ChangeProposal("lab", "add nullable field", {}, {"policy": None}))
+        self.assertIn("policy", plan["changes"])
+        self.assertFalse(plan["changes"]["policy"]["before_present"])
+        self.assertEqual(plan["rollback_remove"], ["policy"])
 
     def test_collect_fake_transport(self):
         closed = []

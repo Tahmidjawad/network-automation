@@ -1,12 +1,13 @@
 """LLDP/NNI topology validation, disconnected components and path resilience."""
 from collections import defaultdict, deque
-from .models import Finding, require_keys
+from .models import Finding, require_keys, require_boolean
 
 
 def components(nodes: set[str], links: list[dict]) -> list[set[str]]:
     adjacency: dict[str, set[str]] = defaultdict(set)
     for link in links:
         require_keys(link, "a", "b", "up")
+        require_boolean(link, "up")
         a, b = link["a"], link["b"]
         if a not in nodes or b not in nodes or a == b:
             raise ValueError("Invalid link endpoints")
@@ -36,7 +37,7 @@ def audit_topology(nodes: set[str], links: list[dict]) -> list[Finding]:
                               f"{len(baseline)} disconnected components"))
     for n, link in enumerate(links):
         a, b = link["a"], link["b"]
-        subject = link.get("name", f"{a}–{b}")
+        subject = link.get("name", f"{a} to {b}")
         if not link["up"]:
             result.append(Finding("high", "topology", a, subject, "NNI link down"))
             continue

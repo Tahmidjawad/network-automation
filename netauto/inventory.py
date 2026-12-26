@@ -3,7 +3,7 @@ from collections import defaultdict
 from ipaddress import ip_address, ip_interface
 from math import isfinite
 
-from .models import Device, Finding, require_keys
+from .models import Device, Finding, require_keys, require_boolean
 
 
 def load_devices(rows: list[dict]) -> list[Device]:
@@ -26,9 +26,14 @@ def audit_inventory(devices: list[Device], ports: list[dict], hardware: list[dic
         if d.serial:
             serials[d.serial].add(d.name)
 
+    seen_ports = set()
     for port in ports:
         require_keys(port, "device", "name", "admin_up", "oper_up", "capacity_mbps", "traffic_mbps")
+        require_boolean(port, "admin_up", "oper_up")
         device, name = port["device"], port["name"]
+        if (device, name) in seen_ports:
+            raise ValueError(f"Duplicate port record: {device}:{name}")
+        seen_ports.add((device, name))
         if device not in devices_by_name:
             raise ValueError(f"Unknown device: {device}")
         cap, traffic = float(port["capacity_mbps"]), float(port["traffic_mbps"])

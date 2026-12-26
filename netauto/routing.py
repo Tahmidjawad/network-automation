@@ -8,7 +8,8 @@ def route_summary(routes: list[dict]) -> list[dict]:
     """Summarize route counts by router and protocol; canonicalize prefixes."""
     counts: dict[tuple[str, str], set[str]] = defaultdict(set)
     for route in routes:
-        require_keys(route, "device", "protocol", "prefix")
+        require_keys(route, "device", "protocol", "prefix", "next_hop")
+        ip_address(route["next_hop"])
         prefix = str(ip_network(route["prefix"], strict=False))
         counts[(route["device"], route["protocol"].upper())].add(prefix)
     return [{"device": device, "protocol": protocol, "prefixes": len(prefixes)}

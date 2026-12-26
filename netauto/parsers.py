@@ -4,7 +4,7 @@ Patterns cover the documented synthetic fixtures only. Production CLI formats
 vary by platform and version, so unknown lines are deliberately not guessed.
 """
 import re
-from ipaddress import ip_network
+from ipaddress import ip_address, ip_network
 
 
 def extract_hostname(text: str, vendor: str) -> str:
@@ -36,7 +36,6 @@ def extract_routes(text: str, device: str) -> list[dict]:
         if len(fields) != 3:
             raise ValueError(f"Line {line_no}: expected three route fields")
         protocol, prefix, next_hop = fields
-        from ipaddress import ip_address
         routes.append({"device": device, "protocol": protocol.upper(),
                        "prefix": str(ip_network(prefix, strict=False)),
                        "next_hop": str(ip_address(next_hop))})

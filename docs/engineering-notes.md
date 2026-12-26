@@ -1,65 +1,51 @@
-# Engineering workflow guide
+# Engineering notes
 
-## Why this portfolio is modular
+## Why I organized the code this way
 
-Network operations often involve many scripts for similar tasks: collecting state, parsing output, merging inventories, storing results and investigating incidents. A shared normalized data model avoids repeating the same logic across vendor-specific implementations.
+In network operations, many tasks follow the same pattern. We collect information, extract useful fields, compare the information against an expected state, and create a report. Keeping these steps separate makes it easier to maintain the code when working with equipment from different vendors.
 
-The lab implementations are intentionally generalized. They demonstrate reusable concepts, not company-specific scripts or former-employer operational procedures.
+This repository contains simplified examples of those workflows. It is not a production network management system.
 
-## Workflow mapping
+## From collection to reporting
 
-| Operational task | Generalized demonstration |
+1. Start with the fictional lab snapshot or read-only output from an authorized lab device.
+2. Convert device output into a common JSON structure.
+3. Check measurements and observed configuration against the expected values.
+4. Sort findings by severity and export a report.
+5. Where a change is needed, prepare a proposal, verification steps and rollback values for review.
+
+The SSH collector and configuration review tools do not change devices. Automatic parsing of arbitrary vendor output is outside the current scope.
+
+## Data format
+
+The [sample snapshot](../examples/lab_snapshot.json) shows all fields used by the audit.
+
+| Record | Fields and purpose |
 |---|---|
-| Hostname and configuration extraction | Offline hostname patterns and configuration text diff |
-| Hardware, chassis, line cards, power, serial and software inventory | Device and component records, duplicate identifier checks |
-| Interface/port capacity and traffic policy | Utilization threshold, operational state and policy baseline |
-| Optical transceiver/RSL monitoring | Receiver threshold and estimated link-loss checks |
-| Routing table collection, route summary and subnet lookup | Normalized route parser, prefix aggregation counts, longest-prefix match |
-| BGP, IGP and LDP checks | Expected-vs-observed peer audit; IGP metric and link-quality thresholds |
-| LLDP, NNI and aggregation topology | Simplified undirected graph and simulated single-link failures |
-| MPLS/L2VPN and LACP | Path status and minimum LAG member checks |
-| Ping/latency/traffic observations | SLA thresholds and throughput counter deltas |
-| Aggregation shifting, bandwidth upgrades, configuration review | Normalized VLAN/VPN/AAA policy baseline, non-executable proposals, field-level rollback and local diffs |
-| Data extraction and database reporting | Parameterized SQLite inserts, CSV and route summary JSON |
-| Network information assistant or dashboard | Local CLI queries and prioritized report output |
-| Multi-vendor automation | Injectable, parallel read-only SSH collector with explicit lab opt-in |
+| Devices | Name, management address, vendor, model, serial and software version |
+| Ports | Device, interface, administrative and operational state, capacity and traffic in Mbps, optional interface IP |
+| Hardware | Device, slot and component status |
+| Routes | Device, protocol, prefix and next hop |
+| Peers | Observed protocol state and separate expected peer records |
+| Optical readings | RX power and receiver limits in dBm, optional peer TX and permitted loss in dB |
+| Links | Network endpoints and operational state |
+| Circuits and bundles | L2VPN path state and LACP membership |
+| Policies and probes | Expected rate, configured rate, packet loss and latency thresholds |
+| Link quality | IGP metric baseline and performance observations |
+| Configuration baselines | Expected and observed normalized policy values |
 
-## Data flow
+The audit checks for missing records, invalid field values and unknown device references. It does not provide a complete schema or automatic discovery.
 
-1. Collect authorized read-only device output, or start with an offline lab snapshot.
-2. Normalize vendor-specific observations into the JSON schema demonstrated in the sample.
-3. Validate identifiers and thresholds.
-4. Compare observed state with expected-state baselines.
-5. Produce machine-readable and human-readable findings.
-6. For a proposed change, separately prepare a review/rollback document; do not apply it from these examples.
+## Design choices
 
-## Data contract
+- **Offline testing:** The whole audit can run with just Python and the example files.
+- **Expected state:** Thresholds and expected peers are provided in the snapshot instead of being hardcoded to one network.
+- **Collection:** A small thread pool limits simultaneous SSH connections. A failure on one device does not stop the rest.
+- **Storage:** SQLite makes it easy to inspect the findings and routing entries without setting up a database server.
+- **Topology:** The graph is intentionally small. Simulating each link failure is straightforward here; a bridge algorithm would be better for large networks.
+- **Optical checks:** The loss calculation assumes appropriate, compatible transmit and receive measurements. The limits are specific to the transceiver.
+- **Change review:** A proposal contains before and after values, including rollback information. Actual changes require separate platform-specific procedures and approval.
 
-Use the [sample snapshot](../examples/lab_snapshot.json) as the exact field reference.
+## Current limitations
 
-- Devices: unique name, management address, vendor, model, serial, software version.
-- Ports: parent device, interface name, administrative/operational state, capacity and observed traffic in Mbps, optional interface address/prefix.
-- Hardware: parent device, component slot and normalized status.
-- Routes: device, protocol, prefix and next hop.
-- Peers: device, peer, protocol and normalized observed state; expected peers are supplied separately.
-- Optical readings: device, interface, RX reading and receiver limits in dBm; optional peer TX and permitted loss in dB.
-- Links: endpoints and operational state; multiple links between two nodes are allowed.
-- Services: circuits with primary and backup status; bundles with active and minimum member count; policy expected/configured rates; latency/loss probes with thresholds.
-
-Inputs are synthetic; malformed key fields fail early. The lab does not have a full schema enforcement or discovery layer.
-
-## Practical design tradeoffs
-
-- **Offline first:** no connectivity requirement and safe CI execution.
-- **No embedded secrets:** credentials are supplied at runtime through local environment or an interactive prompt.
-- **Deterministic audits:** thresholds and expectations are explicit input rather than hidden assumptions.
-- **Concurrency control:** the SSH collector has a worker limit and isolates failed devices.
-- **Data safety:** the collector reports only error class names; raw output can itself be confidential and should stay private.
-- **SQLite reporting:** a simple local store; a production system would use report IDs, schema migrations and retention policies.
-- **Resilience:** single-link failures are simulated by recomputing connectivity, suitable for small examples; use a linear-time bridge algorithm for large-scale topologies.
-- **Optical interpretation:** estimated loss assumes compatible peer TX and local RX measurements taken at an appropriate time; it does not replace calibrated measurements.
-- **Change review:** rollback values and verification steps are descriptive; platform-specific syntax, approvals, maintenance windows and execution are deliberately excluded.
-
-## Validation
-
-The automated test suite runs against synthetic snapshots and fake sessions. It does not claim interoperability with every vendor OS release or live-network deployment. This is a portable demonstration, not production-ready network management software.
+The SSH tests use mock sessions. The collector has not been validated on every supported device model or OS version. The hostname parser supports the included text examples, and the route parser expects a normalized text format. Deployment, access control, monitoring schedules, credential management and long-term report retention would need additional work for production.

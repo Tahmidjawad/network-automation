@@ -34,6 +34,16 @@ class Device:
 
 def require_keys(row: dict[str, Any], *keys: str) -> None:
     """Fail early instead of silently turning absent fields into false findings."""
+    if not isinstance(row, dict):
+        raise ValueError("Expected a record object")
     missing = [key for key in keys if key not in row]
     if missing:
         raise ValueError(f"Missing field(s): {', '.join(missing)}")
+
+
+def require_boolean(row: dict[str, Any], *keys: str) -> None:
+    """Reject strings such as 'false', which Python would treat as true."""
+    require_keys(row, *keys)
+    for key in keys:
+        if type(row[key]) is not bool:
+            raise ValueError(f"{key} must be true or false")

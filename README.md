@@ -1,14 +1,29 @@
-# Network Automation & Operations Engineering
+# Network Automation
 
-**Tahmid Jawad · Network Engineering · Python Automation · Multi-vendor IP/MPLS**
+[![Tests](https://github.com/Tahmidjawad/network-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/Tahmidjawad/network-automation/actions/workflows/ci.yml)
 
-A practical portfolio of network operations workflows: turning device observations into structured inventories, routing and service audits, optical link analysis, configuration review plans, and actionable reports.
+Hi, I'm Tahmid Jawad. I built this portfolio to share some of the network engineering and automation techniques I have used in my work. My experience includes multi-vendor IP/MPLS networks, troubleshooting, Python scripting and network operations.
 
-The modules are generalized educational implementations inspired by my professional network operations experience. All included devices, measurements, configuration samples and results are synthetic lab examples. They do not contain production credentials, customer information, or actual network records.
+I wanted to make these examples easy to run and understand, even without physical routers. The data and configurations are fictional lab examples, not copies of my former employer's network or production code.
 
-## Quick start — offline demo
+## Projects
 
-Requires Python 3.10+; no third-party packages, network access or credentials are required for the audit.
+| Project | What it does |
+|---|---|
+| [Network inventory](netauto/inventory.py) | Checks hostnames, hardware, software versions, serial numbers, IP addresses and port utilization. |
+| [Routing analysis](netauto/routing.py) | Summarizes routing tables, finds the best matching prefix and checks OSPF, IS-IS, BGP and LDP peers. |
+| [IGP link quality](netauto/link_quality.py) | Checks routing metrics, latency and packet loss. |
+| [Topology analysis](netauto/topology.py) | Identifies disconnected devices and links without an alternate path. |
+| [Optical monitoring](netauto/optics.py) | Compares SFP receive power with optical thresholds and estimated link loss. |
+| [Service assurance](netauto/services.py) | Checks MPLS L2VPN redundancy, LACP, QoS and SLA measurements. |
+| [Throughput](netauto/telemetry.py) | Calculates traffic rates from byte counters. |
+| [Configuration review](netauto/configuration.py) | Compares configurations and prepares a change and rollback plan for review. |
+| [Device collection](netauto/collector.py) | Collects read-only output from authorized Huawei, Juniper and ZTE lab devices. |
+| [Reporting](netauto/storage.py) | Stores findings and normalized routes in SQLite and exports CSV reports. |
+
+## Run the demo
+
+You only need Python 3.10 or later. No router, SSH account or additional Python package is required for the offline demo.
 
 ```bash
 git clone https://github.com/Tahmidjawad/network-automation.git
@@ -16,90 +31,75 @@ cd network-automation
 python -m netauto audit examples/lab_snapshot.json
 ```
 
-The example contains deliberately introduced failures. The audit identifies **6 high-severity findings and 10 warnings**, including a missing routing peer, a down NNI link, an optical threshold breach, and degraded L2VPN redundancy.
+The sample includes several intentionally introduced faults. Here is part of the output:
 
 ```text
-HIGH    optics     lab-pe-02: uplink-1 — Rx -20 dBm outside [-18, -2] dBm
-HIGH    routing    lab-pe-02: BGP:lab-pe-01 — Peer state: idle
-WARNING capacity   lab-pe-01: uplink-1 — Utilization 85.0%
-WARNING services   lab-pe-01: lab-vpn-100 — L2VPN redundancy degraded
+HIGH    optics     lab-pe-02: uplink-1 | Rx -20 dBm outside [-18, -2] dBm
+HIGH    routing    lab-pe-02: BGP:lab-pe-01 | Peer state: idle
+WARNING capacity   lab-pe-01: uplink-1 | Utilization 85.0%
+WARNING services   lab-pe-01: lab-vpn-100 | L2VPN redundancy degraded
 ```
 
-The CLI creates three local reports:
+The demo finds 6 high severity issues and 10 warnings. It also creates three local reports.
 
-- `reports/findings.csv` — prioritized operational findings, suitable for spreadsheet analysis.
-- `reports/findings.sqlite3` — queryable findings database.
-- `reports/route_summary.json` — per-device route counts by protocol.
+- `reports/findings.csv`: findings for spreadsheet review
+- `reports/findings.sqlite3`: findings and normalized routing table
+- `reports/route_summary.json`: route counts by device and protocol
 
-## Portfolio projects
-
-| Project | Demonstrated skills | Module |
-|---|---|---|
-| Device inventory & hardware | Multi-vendor records, hostname, serial, card/power status, duplicate IPs | [inventory.py](netauto/inventory.py), [parsers.py](netauto/parsers.py) |
-| Route table & protocol assurance | IPv4/IPv6 prefix lookup, IGP/OSPF/IS-IS, BGP and LDP session baselines | [routing.py](netauto/routing.py) |
-| IGP link quality | Metric baseline, latency and packet loss | [link_quality.py](netauto/link_quality.py) |
-| NNI & topology analysis | LLDP-style link records, connectivity, single-link failure simulation | [topology.py](netauto/topology.py) |
-| Optical monitoring | SFP diagnostics, received signal levels, estimated link-loss budget | [optics.py](netauto/optics.py) |
-| Capacity & throughput | Port utilization and traffic-counter delta calculations | [inventory.py](netauto/inventory.py), [telemetry.py](netauto/telemetry.py) |
-| MPLS service assurance | L2VPN path redundancy, LACP members, QoS policy and SLA baseline | [services.py](netauto/services.py) |
-| Change engineering | Policy baseline, offline configuration diff, bandwidth and migration review/rollback plans | [configuration.py](netauto/configuration.py) |
-| Parallel collection | Bounded read-only SSH, device-specific examples, isolated failures | [collector.py](netauto/collector.py) |
-| Operations reporting | CSV, SQLite, route summary and terminal reporting | [storage.py](netauto/storage.py), [cli.py](netauto/cli.py) |
-
-## Architecture
+## How it works
 
 ```mermaid
 flowchart LR
-    A[Synthetic lab snapshot] --> N[Normalized records]
+    A[Lab snapshot] --> N[Normalized records]
     N --> I[Inventory and capacity]
     N --> R[Routing and topology]
     N --> O[Optical and service checks]
-    I --> F[Prioritized findings]
+    I --> F[Findings]
     R --> F
     O --> F
     F --> C[CSV and SQLite]
     F --> T[CLI report]
-    S[Optional authorized SSH] --> U[Local raw output]
+    S[Optional authorized SSH] --> U[Local output]
     U -. manual normalization .-> N
 ```
 
-The default workflow is entirely offline. Optional SSH collection writes raw outputs locally; automatic production-specific parsing is intentionally outside this lab's scope.
+I use a common set of records to keep the audit logic separate from vendor-specific collection and parsing. This makes the individual checks easier to test and reuse.
 
-## More examples
+## Other examples
 
 ```bash
-# Longest-prefix match in the synthetic routing table
+# Find a matching route
 python -m netauto query examples/lab_snapshot.json lab-pe-01 203.0.113.66
 
-# Vendor hostname extraction from an offline sample
+# Extract a hostname
 python -m netauto hostname huawei examples/huawei_hostname.txt
 
-# Structured route extraction
+# Parse normalized route text
 python -m netauto routes lab-pe-01 examples/normalized_routes.txt
 
-# Compute Mbps from byte counters
+# Calculate throughput in Mbps
 python -m netauto throughput 0 1000000 2
 
-# Generate a readable offline configuration diff
+# Compare two offline configurations
 python -m netauto diff examples/baseline.txt examples/candidate.txt
 
-# Produce a reviewable proposal and rollback values; never apply it
+# Prepare a change proposal for review
 python -m netauto plan examples/change_proposal.json
 ```
 
-## Optional authorized lab SSH
+## Optional SSH collection
 
-To try the limited read-only collector, use an authorized test environment, verify host keys, and install the optional dependency:
+The collector is separate from the offline audit. It requires an authorized lab, trusted SSH host keys and the optional Netmiko dependency.
 
 ```bash
 python -m venv .venv
 # Activate the virtual environment for your platform.
 python -m pip install -e ".[ssh]"
-# Export NETAUTO_USERNAME; password is prompted if not set.
+# Set NETAUTO_USERNAME in your shell. The password can be entered at runtime.
 python -m netauto collect local/lab_inventory.json --authorized-lab
 ```
 
-Use a private inventory containing the same device fields as the example snapshot's `devices` list. Validate vendor model/driver and read-only command support against your own lab. Never run against devices without permission. The collector does not send configuration commands or automatically feed the audit.
+Keep your lab inventory in the ignored `local/` directory, using the device fields in [lab_snapshot.json](examples/lab_snapshot.json). The collector saves raw output locally for manual normalization. The device commands are read-only examples and may need to be adapted for a particular model or software version.
 
 ## Testing
 
@@ -107,24 +107,18 @@ Use a private inventory containing the same device fields as the example snapsho
 python -m unittest discover -s tests -v
 ```
 
-Tests validate the offline workflows, parsing, peer checks, topology resilience, API boundaries, counter resets, storage, and a mocked SSH transport. Real devices were not used for testing.
+The tests use the sample data and mocked SSH sessions. They do not connect to live networks.
 
-## Engineering notes
+Read the [engineering notes](docs/engineering-notes.md) for the data format, design choices and current limitations.
 
-See [the workflow guide](docs/engineering-notes.md) for the problem-to-module mapping, data contracts, limitations, and design decisions.
+## Security
 
-The repository also retains earlier standalone scripts at the root for historical continuity. The documented `netauto` package is the supported portfolio entry point.
+The example device and interface IP addresses use documentation ranges. No production credentials, customer records or internal configurations are included. Keep your own data and credentials private. Configuration proposals do not make changes on a router.
 
-## Security and scope
+## About me
 
-- No live IP addresses, internal credentials, or company datasets are part of the new lab examples.
-- Sample addresses use documentation ranges; report outputs and private inventories are excluded from Git.
-- Credentials are loaded at runtime, never embedded in new source files.
-- SSH requires known host keys and explicit authorization; configuration change planning is offline only.
-- These examples demonstrate my engineering approach, rather than representing production code or measured production outcomes.
+**Tahmid Jawad**
 
-## Author
-
-**Tahmid Jawad** — Network and systems engineering, Python automation, and IP/MPLS network operations.
+Network engineering, network operations and Python automation.
 
 [GitHub profile](https://github.com/Tahmidjawad)

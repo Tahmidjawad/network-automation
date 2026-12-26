@@ -56,19 +56,20 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "audit":
-            findings, routes = run_audit(read_json(args.snapshot))
+            snapshot = read_json(args.snapshot)
+            findings, routes = run_audit(snapshot)
             args.out.mkdir(parents=True, exist_ok=True)
             export_csv(args.out / "findings.csv", findings)
-            save_findings(args.out / "findings.sqlite3", findings)
+            save_findings(args.out / "findings.sqlite3", findings, snapshot["routes"])
             (args.out / "route_summary.json").write_text(json.dumps(routes, indent=2), encoding="utf-8")
             for finding in findings:
-                print(f"{finding.severity.upper():7} {finding.domain:10} {finding.device}: {finding.subject} — {finding.message}")
+                print(f"{finding.severity.upper():7} {finding.domain:10} {finding.device}: {finding.subject} | {finding.message}")
             dump({"findings": dict(Counter(f.severity for f in findings)), "reports": str(args.out)})
         elif args.command == "query":
             snapshot = read_json(args.snapshot)
             dump(longest_prefix_match(snapshot["routes"], args.device, args.address))
         elif args.command == "diff":
-            print(configuration_diff(args.before.read_text(), args.after.read_text()), end="")
+            print(configuration_diff(args.before.read_text(encoding="utf-8"), args.after.read_text(encoding="utf-8")), end="")
         elif args.command == "plan":
             dump(review_plan(ChangeProposal(**read_json(args.proposal))))
         elif args.command == "hostname":
